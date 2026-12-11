@@ -1,0 +1,28 @@
+name: Validate blog
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Verify generated pages
+        run: |
+          test -f dist/index.html
+          test -f dist/posts/taprun-retro/index.html
+          test -f dist/posts/java-practice-routine/index.html
+          test -f dist/projects/taprun/index.html
+          test -f dist/rss.xml
+          test -f dist/sitemap.xml
+      - name: Dependency audit (report only)
+        run: npm audit
+        continue-on-error: true

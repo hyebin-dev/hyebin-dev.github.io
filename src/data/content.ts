@@ -1,4 +1,5 @@
-export const projects = [
+export interface Project { id: string; name: string; role: string; period: string; summary: string; stack: string[]; highlights: string[]; repoUrl: string; postUrl: string | null; }
+export const projects: Project[] = [
   {
     id: "taprun",
     name: "Tap Run — 콘솔 탭 러닝 미니게임",
@@ -46,22 +47,5 @@ export const projects = [
     ],
     repoUrl: "https://github.com/hyebin-dev/java-practice",
     postUrl: "/posts/java-practice-routine"
-  }
-];
-
-export const posts = [
-  {
-    slug: "taprun-retro",
-    title: "Tap Run 개발 회고 — 콘솔 게임 하나를 끝까지",
-    summary:
-      "Race / Monster / Vs AI 세 가지 모드를 설계하면서 구조를 어떻게 나눴는지, Quiet Gap과 랭킹 저장 구조를 어떻게 잡았는지 정리한 글입니다.",
-    tags: ["Java", "콘솔 게임", "설계"]
-  },
-  {
-    slug: "java-practice-routine",
-    title: "java-practice 레포로 유지하는 Java 감각",
-    summary:
-      "주차별·난이도별 폴더 구조와 한 문제당 한 커밋 규칙을 중심으로, 꾸준히 Java/자료구조 감각을 유지하기 위한 공부 루틴을 정리했습니다.",
-    tags: ["Java", "자료구조", "알고리즘"]
   }
 ];

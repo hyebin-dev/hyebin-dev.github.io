@@ -4,7 +4,7 @@ import Layout from "../layouts/Layout.astro";
 import { projects } from "../data/content";
 ---
 
-<Layout title="Projects — hyebin-dev">
+<Layout title="Projects — hyebin-dev" description="개발 프로젝트의 역할, 기술 스택과 핵심 구현 내용을 정리합니다.">
   <section class="page-header">
     <h1>Projects</h1>
     <p>
@@ -18,7 +18,7 @@ import { projects } from "../data/content";
       <article class="project-card" id={project.id}>
         <header class="project-header">
           <p class="project-role">{project.role}</p>
-          <h2>{project.name}</h2>
+          <h2><a href={"/projects/"+project.id}>{project.name}</a></h2>
           <p class="project-period">{project.period}</p>
         </header>
 
@@ -37,6 +37,7 @@ import { projects } from "../data/content";
         </ul>
 
         <div class="project-links">
+          <a href={"/projects/"+project.id}>상세 보기 →</a>
           <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
             GitHub 레포 보기 →
           </a>
@@ -60,7 +61,7 @@ import { projects } from "../data/content";
   .page-header p {
     margin: 0;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--text-muted);
   }
 
   .projects-grid {
@@ -70,9 +71,9 @@ import { projects } from "../data/content";
   }
 
   .project-card {
-    background: #ffffff;
+    background: var(--bg);
     border-radius: 16px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--border-subtle);
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     padding: 16px 16px 14px;
     font-size: 14px;
@@ -89,18 +90,18 @@ import { projects } from "../data/content";
   .project-role {
     margin: 0;
     font-size: 11px;
-    color: #6b7280;
+    color: var(--text-muted);
   }
 
   .project-period {
     margin: 0;
     font-size: 11px;
-    color: #9ca3af;
+    color: var(--text-muted);
   }
 
   .project-summary {
     margin: 0;
-    color: #4b5563;
+    color: var(--text-muted);
     line-height: 1.7;
   }
 
@@ -116,16 +117,16 @@ import { projects } from "../data/content";
   .project-stack li {
     padding: 2px 8px;
     border-radius: 999px;
-    border: 1px solid #e5e7eb;
-    background: #f9fafb;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-soft);
     font-size: 11px;
-    color: #4b5563;
+    color: var(--text-muted);
   }
 
   .project-highlights {
     margin: 4px 0 0;
     padding-left: 18px;
-    color: #4b5563;
+    color: var(--text-muted);
     line-height: 1.6;
   }
 

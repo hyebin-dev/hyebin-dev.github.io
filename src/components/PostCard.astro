@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { categories, formatDate } from "../utils/posts";
+interface Props { post: CollectionEntry<"posts"> }
+const { post } = Astro.props;
+const { title, description, category, tags, date } = post.data;
+---
+<article class="post-card" data-category={category} data-search={[title,description,categories[category],...tags,post.body].join(" ").toLowerCase()}>
+  <div class="post-meta"><a href={"/posts?category="+category}>{categories[category]}</a>{date && <time datetime={date.toISOString()}>{formatDate(date)}</time>}</div>
+  <h3><a href={"/posts/"+post.slug}>{title}</a></h3>
+  <p>{description}</p>
+  <ul class="tags" aria-label="태그">{tags.map(tag => <li><a href={"/posts?q="+encodeURIComponent(tag)}>{tag}</a></li>)}</ul>
+</article>
+<style>
+.post-card { padding: 20px 0; border-bottom: 1px solid var(--border-subtle); }
+.post-card[hidden] { display:none; }
+.post-meta { display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--text-muted); }
+.post-meta a { color:var(--accent); font-weight:650; }
+h3 { margin:7px 0; font-size:19px; line-height:1.45; }
+h3 a:hover { color:var(--accent); }
+p { margin:0 0 10px; font-size:15px; color:var(--text-muted); }
+</style>
