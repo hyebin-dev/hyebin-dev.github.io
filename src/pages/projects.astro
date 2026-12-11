@@ -1,56 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 
-const projects = [
-  {
-    id: "taprun",
-    name: "Tap Run — 콘솔 탭 러닝 미니게임",
-    role: "개인 프로젝트 · Java 콘솔 게임",
-    period: "2025",
-    summary:
-      "Enter 키 입력 타이밍과 속도로 승부하는 콘솔 러닝 미니게임입니다. 단순 연타 게임을 넘어서 Quiet Gap 치트 방지, 정밀 타이머, 랭킹 시스템까지 직접 설계했습니다.",
-    stack: ["Java 11", "OOP 설계", "파일 I/O"],
-    highlights: [
-      "Quiet Gap(최소 입력 간격)으로 오토/홀드 입력 방지",
-      "System.nanoTime()으로 라운드별 정확한 시간 측정",
-      "텍스트 파일 기반 랭킹 저장/업서트 구조 설계"
-    ],
-    repoUrl: "https://github.com/hyebin-dev/taprun",
-    postUrl: "/posts/taprun-retro"
-  },
-  {
-    id: "naebang-real-estate",
-    name: "Naebang Real Estate — 부동산 매물 웹 서비스",
-    role: "팀 프로젝트 · 프론트엔드/기획 참여",
-    period: "2025",
-    summary:
-      "서울 전·월세/매매 매물을 카카오지도에서 탐색하고, 찜·시장동향·정책/꿀팁 콘텐츠를 제공하는 웹 서비스입니다. 실제 부동산 서비스 흐름을 기준으로 화면과 기능을 설계했습니다.",
-    stack: ["HTML", "CSS", "JavaScript", "카카오지도 API"],
-    highlights: [
-      "지도 기반 매물 탐색, 상세 정보 모달, 찜 목록 구성",
-      "시장 동향/정책·꿀팁 페이지로 정보성 콘텐츠 제공",
-      "역할 분담 · Git 기반 협업 경험"
-    ],
-    repoUrl: "https://github.com/hyebin-dev/naebang-real-estate",
-    postUrl: "/projects" // 나중에 상세 글 만들면 수정
-  },
-  {
-    id: "java-practice",
-    name: "java-practice — 주차별 Java 문제풀이",
-    role: "개인 스터디 레포",
-    period: "2025–",
-    summary:
-      "주차별·난이도별로 Java 문제를 풀며 문법, 자료구조, 알고리즘 감각을 유지하는 저장소입니다. 한 문제당 한 커밋 규칙으로 풀이 과정을 기록하고 있습니다.",
-    stack: ["Java", "자료구조", "알고리즘"],
-    highlights: [
-      "Week/난이도(기초·중급·심화) 폴더 구조로 체계적인 분류",
-      "문제 1개 = 커밋 1개 규칙으로 이력 관리",
-      "IDE/콘솔 양쪽에서 실행 가능한 단일 파일 구조"
-    ],
-    repoUrl: "https://github.com/hyebin-dev/java-practice",
-    postUrl: "/posts/java-practice-routine"
-  }
-];
+import { projects } from "../data/content";
 ---
 
 <Layout title="Projects — hyebin-dev">
@@ -86,10 +37,10 @@ const projects = [
         </ul>
 
         <div class="project-links">
-          <a href={project.repoUrl} target="_blank" rel="noreferrer">
+          <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
             GitHub 레포 보기 →
           </a>
-          <a href={project.postUrl}>관련 글/정리 보러가기 →</a>
+          {project.postUrl && <a href={project.postUrl}>관련 글/정리 보러가기 →</a>}
         </div>
       </article>
     ))}
@@ -103,7 +54,7 @@ const projects = [
 
   .page-header h1 {
     margin: 0 0 6px;
-    font-size: 24px;
+    font-size: clamp(28px, 4vw, 38px);
   }
 
   .page-header p {
@@ -114,7 +65,7 @@ const projects = [
 
   .projects-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
   }
 
@@ -124,7 +75,7 @@ const projects = [
     border: 1px solid #e5e7eb;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     padding: 16px 16px 14px;
-    font-size: 13px;
+    font-size: 14px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -179,7 +130,8 @@ const projects = [
   }
 
   .project-links {
-    margin-top: 8px;
+    margin-top: auto;
+    padding-top: 8px;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -187,7 +139,7 @@ const projects = [
   }
 
   .project-links a {
-    color: #6366f1;
+    color: var(--accent);
   }
 
   .project-links a:hover {
