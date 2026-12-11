@@ -1,472 +1,119 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { projects, posts } from "../data/content";
+const studyRepos = [
+  { name: "Java", repo: "java-coding-test" },
+  { name: "SQL", repo: "sql-coding-test" },
+  { name: "Python", repo: "python-coding-test" },
+];
 ---
-
-<Layout title="hyebin-dev — Portfolio & Blog">
-  <section class="hero">
-    <div class="hero-main">
-      <p class="hero-pill">Java & Web을 꾸준히 쌓아가는 성장 로그 ✿</p>
-
-      <h1 class="hero-title">
-        안녕하세요, <span>hyebin-dev</span> (김혜빈) 입니다.
-        <br />
-        콘솔 게임부터 웹 서비스까지 차분하게 만들어 가고 있어요.
-      </h1>
-
-      <p class="hero-sub">
-        Java를 중심으로 HTML/CSS/JavaScript, MySQL, Astro, Next.js(라우팅·백엔드 연동 기초)를 공부하며
-        웹 백엔드 개발자를 목표로 하고 있습니다.
-        학교/팀프로젝트와 사이드 프로젝트를 하나의 포트폴리오로 정리하고 있어요.
-      </p>
-
-      <div class="hero-actions">
-        <a href="/projects" class="btn-primary">대표 Projects 보러가기</a>
-        <a href="/posts" class="btn-ghost">학습/회고 글 보기</a>
+<Layout title="hyebin-dev — 개발 기록과 포트폴리오">
+  <section class="hero" aria-labelledby="intro-title">
+    <div>
+      <p class="eyebrow">BACKEND DEVELOPER · GROWTH LOG</p>
+      <h1 id="intro-title">안녕하세요,<br />김혜빈입니다<span>.</span></h1>
+      <p class="intro">Java와 Spring을 중심으로 웹 백엔드 개발을 공부하고 있습니다. 프로젝트를 만들며 배운 설계와 구현 과정, 문제 해결 경험을 기록합니다.</p>
+      <div class="actions">
+        <a class="primary" href="/projects">프로젝트 보기 <span aria-hidden="true">→</span></a>
+        <a class="secondary" href="https://github.com/hyebin-dev">GitHub <span aria-hidden="true">↗</span></a>
       </div>
-
-      <dl class="hero-meta">
-        <div>
-          <dt>주요 스택</dt>
-          <dd>Java · HTML/CSS · JavaScript · MySQL · Astro · Next.js(기초)</dd>
-        </div>
-        <div>
-          <dt>관심 분야</dt>
-          <dd>웹 백엔드, 서비스 설계, 포트폴리오용 프로젝트</dd>
-        </div>
-      </dl>
     </div>
-
-    <aside class="hero-side">
-      <div class="side-header">
-        <span class="side-dot" />
-        <span class="side-label">Now Building</span>
-      </div>
-      <ul class="side-list">
-        <li>
-          <h3>Tap Run 리팩터링 & 테스트</h3>
-          <p>
-            Java 콘솔 게임 Tap Run의 모드 구조를 정리하고,
-            Quiet Gap·랭킹 로직에 테스트 코드를 붙이는 작업을 진행 중입니다.
-          </p>
-        </li>
-        <li>
-          <h3>포트폴리오용 OTT/웹 서비스 기획</h3>
-          <p>
-            구독·결제·시청 이력 같은 기능을 가진 OTT 스타일 웹 서비스를
-            Java & Spring·React/Next.js 조합으로 구현하기 위해
-            도메인과 데이터 모델을 설계하고 있습니다.
-          </p>
-        </li>
-      </ul>
+    <aside class="focus">
+      <h2 class="eyebrow">LEARNING & INTERESTS</h2>
+      <dl>
+        <div><dt>Backend</dt><dd>Java · Spring · MySQL</dd></div>
+        <div><dt>Problem Solving</dt><dd>자료구조 · 알고리즘 · SQL</dd></div>
+        <div><dt>Interests</dt><dd>API 설계 · 데이터 모델링</dd></div>
+      </dl>
     </aside>
   </section>
-
-  <section class="section">
+  <section class="section" aria-labelledby="projects-title">
     <div class="section-header">
-      <h2>Featured Projects</h2>
-      <a href="/projects" class="section-more">모든 Projects 보기 →</a>
+      <div><p class="eyebrow">01 / WORK</p><h2 id="projects-title">Featured Projects</h2></div>
+      <a class="more" href="/projects">전체 프로젝트 →</a>
     </div>
-
-    <div class="card-grid">
-      <article class="card">
-        <div class="card-tag tag-purple">Java 콘솔 게임</div>
-        <h3 class="card-title">Tap Run</h3>
-        <p class="card-body">
-          Enter 키 입력 타이밍과 속도로 승부하는 콘솔 러닝 게임입니다.
-          Quiet Gap 치트 방지와 정밀 타이머, 랭킹 시스템을 직접 설계하면서
-          객체지향 구조를 연습했습니다.
-        </p>
-        <ul class="card-meta">
-          <li>Java 11</li>
-          <li>OOP</li>
-          <li>파일 I/O</li>
-        </ul>
-        <a href="/posts/taprun-retro" class="card-link">프로젝트 정리 보러가기 →</a>
-      </article>
-
-      <article class="card">
-        <div class="card-tag tag-pink">웹 서비스 · 팀 프로젝트</div>
-        <h3 class="card-title">Naebang Real Estate</h3>
-        <p class="card-body">
-          카카오 지도를 기반으로 매물을 탐색하고, 찜·시장동향·정책/꿀팁 콘텐츠를 제공하는
-          부동산 웹 서비스입니다. 실제 서비스 흐름을 기준으로 화면과 기능을 설계했습니다.
-        </p>
-        <ul class="card-meta">
-          <li>HTML/CSS/JS</li>
-          <li>카카오지도 API</li>
-          <li>팀 협업</li>
-        </ul>
-        <a href="/projects" class="card-link">담당 역할 자세히 보기 →</a>
-      </article>
-
-      <article class="card">
-        <div class="card-tag tag-blue">스터디 레포</div>
-        <h3 class="card-title">java-practice</h3>
-        <p class="card-body">
-          주차별·난이도별로 Java 문제를 풀며 문법과 자료구조, 알고리즘 감각을 유지하는 레포입니다.
-          한 문제당 한 커밋 규칙으로 공부 이력을 관리하고 있습니다.
-        </p>
-        <ul class="card-meta">
-          <li>Java</li>
-          <li>자료구조</li>
-          <li>알고리즘</li>
-        </ul>
-        <a href="/posts/java-practice-routine" class="card-link">공부 루틴 보러가기 →</a>
-      </article>
+    <div class="project-grid">
+      {projects.filter(project => project.id !== "java-practice").map(project => (
+        <article class="project">
+          <p class="role">{project.role}</p>
+          <h3><a href={"/projects#" + project.id}>{project.name.split(" — ")[0]}</a></h3>
+          <p class="summary">{project.summary}</p>
+          <ul class="tags" aria-label="사용 기술">{project.stack.map(item => <li>{item}</li>)}</ul>
+          <a class="more project-link" href={"/projects#" + project.id}>자세히 보기 →</a>
+        </article>
+      ))}
     </div>
   </section>
-
-  <section class="section">
+  <section class="section" aria-labelledby="study-title">
     <div class="section-header">
-      <h2>최근 글</h2>
-      <a href="/posts" class="section-more">모든 글 보기 →</a>
+      <div><p class="eyebrow">02 / STUDY</p><h2 id="study-title">Coding Test</h2></div>
     </div>
-
-    <div class="recent-list">
-      <article class="recent-item">
-        <h3>Tap Run 개발 회고</h3>
-        <p>
-          콘솔 게임 하나를 끝까지 만들면서 겪은 설계 고민과,
-          모드·랭킹 기능을 붙이며 배운 점을 정리한 글입니다.
-        </p>
-        <a href="/posts/taprun-retro" class="recent-link">글 보러가기 →</a>
-      </article>
-
-      <article class="recent-item">
-        <h3>java-practice로 유지하는 Java 감각</h3>
-        <p>
-          Week/난이도 폴더 구조와 한 문제당 한 커밋 규칙을 중심으로,
-          Java와 알고리즘 감각을 꾸준히 유지하는 공부 루틴을 정리했습니다.
-        </p>
-        <a href="/posts/java-practice-routine" class="recent-link">글 보러가기 →</a>
-      </article>
+    <p class="summary">문제 풀이와 학습 이력을 언어별 저장소에 정리합니다.</p>
+    <div class="study-grid">
+      {studyRepos.map(({ name, repo }) => (
+        <a class="study" href={"https://github.com/hyebin-dev/" + repo}>
+          <strong>{name}</strong><span aria-hidden="true">↗</span>
+          <small>{repo}</small>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="section" aria-labelledby="posts-title">
+    <div class="section-header">
+      <div><p class="eyebrow">03 / NOTES</p><h2 id="posts-title">Posts</h2></div>
+      <a class="more" href="/posts">전체 글 →</a>
+    </div>
+    <div class="post-list">
+      {posts.map(post => (
+        <article class="post">
+          <h3><a href={"/posts/" + post.slug}>{post.title}</a></h3>
+          <p class="summary">{post.summary}</p>
+          <ul class="tags" aria-label="태그">{post.tags.map(tag => <li>{tag}</li>)}</ul>
+        </article>
+      ))}
     </div>
   </section>
 </Layout>
-
 <style>
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2.2fr);
-    gap: 28px;
-    align-items: flex-start;
-    margin-bottom: 40px;
-  }
-
-  .hero-main {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .hero-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: #fef9c3; /* 연노랑 */
-    border: 1px solid #fde68a;
-    color: #854d0e;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-  }
-
-  .hero-title {
-    margin: 0;
-    font-size: 24px;
-    line-height: 1.6;
-    letter-spacing: -0.01em;
-  }
-
-  .hero-title span {
-    color: #6366f1;
-  }
-
-  .hero-sub {
-    margin: 0;
-    color: #6b7280;
-    font-size: 14px;
-    line-height: 1.8;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 4px;
-  }
-
-  .btn-primary,
-  .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: background 140ms ease-out, box-shadow 140ms ease-out,
-      transform 140ms ease-out, border-color 140ms ease-out;
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #93c5fd, #f9a8d4); /* 하늘+분홍 */
-    color: #ffffff;
-    box-shadow: 0 8px 18px rgba(148, 163, 184, 0.35);
-  }
-
-  .btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 22px rgba(148, 163, 184, 0.4);
-  }
-
-  .btn-ghost {
-    background: #ffffff;
-    border-color: #e5e7eb;
-    color: #4b5563;
-  }
-
-  .btn-ghost:hover {
-    background: #f9fafb;
-    border-color: #d1d5db;
-    transform: translateY(-1px);
-  }
-
-  .hero-meta {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin: 10px 0 0;
-    font-size: 13px;
-  }
-
-  .hero-meta dt {
-    font-weight: 600;
-    margin-bottom: 4px;
-  }
-
-  .hero-meta dd {
-    margin: 0;
-    color: #6b7280;
-  }
-
-  .hero-side {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 14px 16px 12px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-  }
-
-  .side-header {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 10px;
-    font-size: 12px;
-    color: #4b5563;
-  }
-
-  .side-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: #f97316;
-    display: inline-block;
-  }
-
-  .side-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    font-size: 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .side-list h3 {
-    margin: 0 0 4px;
-    font-size: 15px;
-  }
-
-  .side-list p {
-    margin: 0;
-    color: #4b5563;
-    line-height: 1.7;
-  }
-
-  .section {
-    margin-top: 38px;
-  }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-
-  .section-header h2 {
-    margin: 0;
-    font-size: 20px;
-  }
-
-  .section-more {
-    font-size: 13px;
-    color: #6366f1;
-  }
-
-  .section-more:hover {
-    text-decoration: underline;
-  }
-
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .card {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 15px 15px 13px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-    font-size: 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .card-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 500;
-  }
-
-  .tag-purple {
-    background: #f5f3ff;
-    color: #4c1d95;
-  }
-
-  .tag-pink {
-    background: #fdf2f8;
-    color: #9d174d;
-  }
-
-  .tag-blue {
-    background: #eff6ff;
-    color: #1d4ed8;
-  }
-
-  .card-title {
-    margin: 4px 0 2px;
-    font-size: 16px;
-  }
-
-  .card-body {
-    margin: 0;
-    color: #6b7280;
-    line-height: 1.7;
-  }
-
-  .card-meta {
-    list-style: none;
-    padding: 0;
-    margin: 6px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .card-meta li {
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid #e5e7eb;
-    font-size: 11px;
-    color: #4b5563;
-    background: #f9fafb;
-  }
-
-  .card-link {
-    margin-top: 8px;
-    font-size: 13px;
-    color: #6366f1;
-  }
-
-  .card-link:hover {
-    text-decoration: underline;
-  }
-
-  .recent-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    font-size: 13px;
-  }
-
-  .recent-item {
-    background: #ffffff;
-    border-radius: 14px;
-    padding: 13px 15px;
-    border: 1px solid #e5e7eb;
-  }
-
-  .recent-item h3 {
-    margin: 0 0 4px;
-    font-size: 15px;
-  }
-
-  .recent-item p {
-    margin: 0 0 6px;
-    color: #6b7280;
-    line-height: 1.7;
-  }
-
-  .recent-link {
-    font-size: 12px;
-    color: #6366f1;
-  }
-
-  .recent-link:hover {
-    text-decoration: underline;
-  }
-
-  @media (max-width: 900px) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .hero-side {
-      order: -1;
-    }
-
-    .card-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 640px) {
-    .hero-title {
-      font-size: 21px;
-    }
-
-    .hero-meta {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .card-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .recent-list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 28px 0 52px; }
+  .eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .12em; color: var(--text-muted); margin: 0 0 10px; }
+  h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.25; letter-spacing: -.055em; margin: 0 0 18px; }
+  h1 span { color: var(--accent); }
+  .intro { max-width: 510px; margin: 0; font-size: 16px; color: var(--text-muted); line-height: 1.85; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+  .actions a { padding: 10px 17px; border-radius: 8px; font-size: 14px; font-weight: 650; border: 1px solid var(--border-subtle); }
+  .primary { background: var(--text-main); color: white; }
+  .primary:hover { background: var(--accent); }
+  .secondary:hover { background: var(--bg-soft); }
+  .focus { background: var(--bg-soft); border: 1px solid var(--border-subtle); padding: 24px; border-radius: 12px; }
+  dl { margin: 0; }
+  dl div { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+  dl div:last-child { padding-bottom: 0; border-bottom: 0; }
+  dt { font-size: 12px; font-weight: 700; }
+  dd { margin: 3px 0 0; font-size: 14px; color: var(--text-muted); }
+  .section { padding: 32px 0; border-top: 1px solid var(--border-subtle); }
+  .section-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+  .section-header h2 { margin: 0; font-size: 26px; letter-spacing: -.035em; }
+  .section-header .eyebrow { margin-bottom: 5px; }
+  .more { font-size: 13px; color: var(--accent); font-weight: 650; }
+  .more:hover, h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .project-grid, .study-grid { display: grid; gap: 14px; }
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project { border: 1px solid var(--border-subtle); padding: 22px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .role { font-size: 12px; color: var(--text-muted); margin: 0; }
+  h3 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+  .summary { font-size: 14px; line-height: 1.8; color: var(--text-muted); margin: 0; }
+  .tags { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li { background: var(--bg-soft); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 3px 8px; font-size: 11px; color: var(--text-muted); }
+  .project-link { margin-top: auto; padding-top: 6px; }
+  .study-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
+  .study { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; }
+  .study:hover { border-color: var(--accent); background: var(--bg-soft); }
+  .study small { grid-column: 1 / -1; color: var(--text-muted); font-size: 12px; }
+  .post { padding: 19px 0; border-bottom: 1px solid var(--border-subtle); }
+  .post:first-child { padding-top: 0; }
+  .post h3 { margin-bottom: 6px; font-size: 18px; }
+  .post .tags { margin-top: 9px; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 8px; padding-bottom: 32px; } }
+  @media (max-width: 600px) { .project-grid, .study-grid { grid-template-columns: 1fr; } .project { padding: 18px; } .section { padding: 26px 0; } }
 </style>

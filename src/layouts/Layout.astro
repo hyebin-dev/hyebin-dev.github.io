@@ -1,209 +1,109 @@
 ---
 interface Props {
   title?: string;
+  description?: string;
 }
-
-const { title = "hyebin-dev — Portfolio & Blog" } = Astro.props;
+const { title = "hyebin-dev — Portfolio & Blog", description = "Java와 Spring을 중심으로 개발 경험과 학습 과정을 기록하는 기술 블로그입니다." } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+const navigation = [
+  { href: "/", label: "Home" },
+  { href: "/projects", label: "Projects" },
+  { href: "/posts", label: "Posts" },
+  { href: "/about", label: "About" },
+  { href: "/resume", label: "Resume" },
+];
+const isActive = (href: string) => href === "/" ? currentPath === "/" : currentPath === href || currentPath.startsWith(href + "/");
 ---
-
 <!DOCTYPE html>
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
   </head>
   <body>
+    <a class="skip-link" href="#main-content">본문 바로가기</a>
     <header class="site-header">
       <div class="nav-inner">
-        <a href="/" class="logo">
-          <span class="logo-mark">h</span>
-          <span class="logo-text">hyebin-dev</span>
+        <a href="/" class="logo" aria-label="hyebin-dev 홈">
+          <span class="logo-mark" aria-hidden="true">h.</span>
+          <span>hyebin-dev</span>
         </a>
-
-        <nav class="nav-links">
-          <a href="/projects">Projects</a>
-          <a href="/posts">Posts</a>
-          <a href="/about">About</a>
-          <a href="/resume">Resume</a>
+        <nav class="nav-links" aria-label="주 메뉴">
+          {navigation.map(({ href, label }) => (
+            <a href={href} aria-current={isActive(href) ? (currentPath === href ? "page" : "location") : undefined}>{label}</a>
+          ))}
         </nav>
       </div>
     </header>
-
-    <main class="site-main">
-      <slot />
-    </main>
-
+    <main id="main-content" class="site-main" tabindex="-1"><slot /></main>
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>© 2025 hyebin-dev</span>
-        <span class="footer-sep">·</span>
-        <span>Portfolio & Growth Log</span>
+        <span>© {new Date().getFullYear()} hyebin-dev · Portfolio & Growth Log</span>
+        <a href="https://github.com/hyebin-dev">GitHub ↗</a>
       </div>
     </footer>
   </body>
-
-  <style global>
-    :root {
-      --bg: #ffffff;
-      --bg-soft: #f9fafb;
-      --accent-blue: #93c5fd;
-      --accent-pink: #f9a8d4;
-      --accent-yellow: #fde68a;
-      --text-main: #0f172a;
-      --text-muted: #6b7280;
-      --border-subtle: #e5e7eb;
-      --shadow-soft: 0 6px 18px rgba(15, 23, 42, 0.06);
-      --radius-lg: 16px;
-      --radius-full: 999px;
-      --max-width: 960px;
-      --transition-fast: 140ms ease-out;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-        sans-serif;
-      color: var(--text-main);
-      background: var(--bg);
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    a:focus-visible {
-      outline: 2px solid var(--accent-blue);
-      outline-offset: 3px;
-      border-radius: 6px;
-    }
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: #ffffff;
-      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
-    }
-
-    .nav-inner {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      padding: 10px 20px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 8px;
-      border-radius: var(--radius-full);
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      box-shadow: 0 4px 10px rgba(148, 163, 184, 0.25);
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-        border-color var(--transition-fast), background var(--transition-fast);
-    }
-
-    .logo-mark {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 30% 0, #f9a8d4, #93c5fd);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .logo-text {
-      font-weight: 600;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-    }
-
-    .logo:hover {
-      transform: translateY(-1px);
-      background: #fefce8;
-      border-color: #fde68a;
-      box-shadow: 0 6px 16px rgba(148, 163, 184, 0.35);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 14px;
-    }
-
-    .nav-links a {
-      padding: 6px 10px;
-      border-radius: var(--radius-full);
-      color: var(--text-muted);
-      transition: background var(--transition-fast), color var(--transition-fast),
-        transform var(--transition-fast);
-    }
-
-    .nav-links a:hover {
-      background: var(--bg-soft);
-      color: var(--text-main);
-      transform: translateY(-1px);
-    }
-
-    .site-main {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      padding: 26px 20px 52px;
-    }
-
-    .site-footer {
-      border-top: 1px solid rgba(226, 232, 240, 0.9);
-      padding: 14px 20px 24px;
-      background: #f9fafb;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .footer-inner {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .footer-sep {
-      opacity: 0.6;
-    }
-
-    @media (max-width: 640px) {
-      .nav-inner {
-        padding-inline: 16px;
-      }
-
-      .nav-links {
-        font-size: 13px;
-        gap: 8px;
-      }
-
-      .site-main {
-        padding-inline: 16px;
-        padding-top: 22px;
-      }
-    }
-  </style>
 </html>
+<style is:global>
+  :root {
+    --bg: #fff;
+    --bg-soft: #f6f8fa;
+    --accent: #1d4ed8;
+    --accent-blue: #2563eb;
+    --accent-pink: #e9d5ff;
+    --accent-yellow: #fef3c7;
+    --text-main: #172033;
+    --text-muted: #526071;
+    --border-subtle: #e1e5eb;
+    --shadow-soft: 0 4px 16px rgba(15, 23, 42, .04);
+    --radius-lg: 12px;
+    --radius-full: 999px;
+    --max-width: 1040px;
+    --transition-fast: 140ms ease-out;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 100px; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    color: var(--text-main); background: var(--bg); line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  img { max-width: 100%; height: auto; }
+  pre { max-width: 100%; overflow-x: auto; }
+  .skip-link { position: absolute; top: 8px; left: 12px; transform: translateY(-160%); background: var(--text-main); color: white; padding: 10px 16px; z-index: 100; }
+  .skip-link:focus { transform: none; }
+  .site-header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border-subtle); }
+  .nav-inner, .footer-inner { max-width: var(--max-width); margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 750; white-space: nowrap; }
+  .logo-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--text-main); color: white; font-size: 17px; }
+  .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 14px; }
+  .nav-links a { padding: 8px 10px; color: var(--text-muted); border-radius: 6px; }
+  .nav-links a:hover, .nav-links a[aria-current] { background: var(--bg-soft); color: var(--accent); }
+  .nav-links a[aria-current] { font-weight: 700; }
+  .site-main { width: 100%; max-width: var(--max-width); margin: 0 auto; padding: 48px 24px 72px; flex: 1; min-width: 0; }
+  .site-footer { border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 13px; }
+  .footer-inner { flex-wrap: wrap; }
+  .footer-inner a:hover { color: var(--accent); text-decoration: underline; }
+  @media (max-width: 640px) {
+    html { scroll-padding-top: 145px; }
+    .nav-inner { align-items: flex-start; flex-direction: column; gap: 8px; padding: 12px 16px; }
+    .nav-links { width: 100%; gap: 2px; font-size: 13px; }
+    .nav-links a { padding: 6px 8px; }
+    .site-main { padding: 30px 16px 48px; }
+    .footer-inner { padding-inline: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
