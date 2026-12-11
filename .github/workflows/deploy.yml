@@ -23,9 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          # cache 옵션 제거 (lock 파일 없어서 실패하던 부분)
+          cache: npm
 
-      - run: npm install
+      - run: npm ci
 
       - run: npm run build
 
