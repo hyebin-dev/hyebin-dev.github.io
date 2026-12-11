@@ -1,104 +1,76 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-
-import { posts } from "../../data/content";
+import PostCard from "../../components/PostCard.astro";
+import { getPosts, categories } from "../../utils/posts";
+const posts = await getPosts();
+const counts = Object.entries(categories).map(([key,label])=>({key,label,count:posts.filter(p=>p.data.category===key).length}));
 ---
-
-<Layout title="Posts — hyebin-dev">
-  <section class="page-header">
-    <h1>Posts</h1>
-    <p>
-      프로젝트를 만들면서 배운 점, 설계 고민, 포트폴리오 관련 생각들을
-      짧게라도 남겨두는 공간입니다.
-    </p>
-  </section>
-
-  <section class="post-list">
-    {posts.map((post) => (
-      <article class="post-card">
-        <a href={`/posts/${post.slug}`}>
-          <h2>{post.title}</h2>
-        </a>
-        <p class="post-summary">{post.summary}</p>
-        <ul class="post-tags">
-          {post.tags.map((tag) => (
-            <li>{tag}</li>
-          ))}
-        </ul>
-        <a href={`/posts/${post.slug}`} class="post-link">
-          글 보러가기 →
-        </a>
-      </article>
-    ))}
-  </section>
+<Layout title="Posts — hyebin-dev" description="Java, Spring, 데이터베이스와 개발 경험을 기록하는 기술 블로그입니다.">
+  <header class="page-heading"><p class="eyebrow">DEVELOPMENT NOTES</p><h1>Posts</h1><p>공부한 개념과 프로젝트에서 배운 점을 기록합니다.</p></header>
+  <div class="posts-layout">
+    <aside class="filters" aria-label="카테고리">
+      <h2>Categories</h2>
+      <label for="category">카테고리 선택</label>
+      <select id="category">
+        <option value="">전체 ({posts.length})</option>
+        {counts.map(({key,label,count})=><option value={key}>{label} ({count})</option>)}
+      </select>
+      <div class="category-list">
+        <a href="/posts" data-filter="">전체 <span>{posts.length}</span></a>
+        {counts.map(({key,label,count})=><a href={"/posts?category="+key} data-filter={key}>{label}<span>{count}</span></a>)}
+      </div>
+    </aside>
+    <section aria-label="게시글 목록">
+      <label for="search">게시글 검색</label>
+      <input id="search" type="search" placeholder="제목, 내용, 태그 검색" autocomplete="off" />
+      <p id="result-count" aria-live="polite">{posts.length}개의 글</p>
+      <div id="posts">{posts.map(post=><PostCard post={post}/>)}</div>
+      <p id="empty" hidden>조건에 맞는 게시글이 없습니다.</p>
+    </section>
+  </div>
 </Layout>
-
+<script>
+  const search = document.querySelector<HTMLInputElement>("#search");
+  const category = document.querySelector<HTMLSelectElement>("#category");
+  const cards = [...document.querySelectorAll<HTMLElement>("#posts [data-category]")];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-filter]")];
+  const count = document.querySelector("#result-count");
+  const empty = document.querySelector<HTMLElement>("#empty");
+  if (search && category && count && empty) {
+    const params = new URLSearchParams(location.search);
+    search.value = params.get("q") ?? "";
+    category.value = params.get("category") ?? "";
+    function update() {
+      if (!search || !category || !count || !empty) return;
+      const query = search.value.trim().toLowerCase();
+      const selected = category.value;
+      let visible = 0;
+      for (const card of cards) {
+        card.hidden = !((!selected || card.dataset.category === selected) && query.split(/\s+/).every(word => (card.dataset.search ?? "").includes(word)));
+        if (!card.hidden) visible++;
+      }
+      count.textContent = visible + "개의 글";
+      empty.hidden = visible !== 0;
+      for (const link of links) link.setAttribute("aria-current",link.dataset.filter === selected ? "true" : "false");
+      const url = new URL(location.href);
+      if (query) url.searchParams.set("q",search.value.trim()); else url.searchParams.delete("q");
+      if (selected) url.searchParams.set("category",selected); else url.searchParams.delete("category");
+      history.replaceState(null,"",url);
+    }
+    search.addEventListener("input",update);
+    category.addEventListener("change",update);
+    for (const link of links) link.addEventListener("click",event=>{event.preventDefault(); category.value=link.dataset.filter ?? ""; update();});
+    update();
+  }
+</script>
 <style>
-  .page-header {
-    margin-bottom: 24px;
-  }
-
-  .page-header h1 {
-    margin: 0 0 6px;
-    font-size: clamp(28px, 4vw, 38px);
-  }
-
-  .page-header p {
-    margin: 0;
-    font-size: 14px;
-    color: #6b7280;
-  }
-
-  .post-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .post-card {
-    background: #ffffff;
-    border-radius: 16px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-    padding: 20px 24px;
-    font-size: 15px;
-  }
-
-  .post-card h2 {
-    margin: 0 0 6px;
-    font-size: 18px;
-  }
-
-  .post-summary {
-    margin: 0 0 8px;
-    color: #4b5563;
-    line-height: 1.7;
-  }
-
-  .post-tags {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 6px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .post-tags li {
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid #e5e7eb;
-    background: #f9fafb;
-    font-size: 11px;
-    color: #4b5563;
-  }
-
-  .post-link {
-    font-size: 13px;
-    color: var(--accent);
-  }
-
-  .post-link:hover {
-    text-decoration: underline;
-  }
+.posts-layout { display:grid; grid-template-columns: 200px minmax(0,1fr); gap:40px; }
+.filters h2 { font-size:15px; margin:0 0 14px; }
+label { display:block; color:var(--text-muted); font-size:13px; font-weight:650; margin-bottom:6px; }
+input,select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:8px; background:var(--bg); color:var(--text-main); }
+.category-list { display:grid; gap:3px; margin-top:15px; }
+.category-list a { display:flex; justify-content:space-between; padding:7px 9px; border-radius:6px; font-size:13px; color:var(--text-muted); }
+.category-list a[aria-current="true"],.category-list a:hover { background:var(--bg-soft); color:var(--accent); }
+#result-count { font-size:13px; color:var(--text-muted); }
+@media(max-width:700px){.posts-layout{grid-template-columns:1fr;gap:24px}.category-list{display:none}}
 </style>

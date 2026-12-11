@@ -1,0 +1,20 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { projects, type Project } from "../../data/content";
+export function getStaticPaths(){return projects.map(project=>({params:{id:project.id},props:{project}}))}
+const {project} = Astro.props as {project:Project};
+---
+<Layout title={project.name+" — hyebin-dev"} description={project.summary}>
+  <article class="reading prose">
+    <a class="back-link" href="/projects">← 전체 프로젝트</a>
+    <header class="page-heading">
+      <p class="eyebrow">PROJECT / {project.period}</p><h1>{project.name}</h1><p>{project.role}</p>
+      <ul class="tags">{project.stack.map(s=><li>{s}</li>)}</ul>
+    </header>
+    <h2>프로젝트 개요</h2><p>{project.summary}</p>
+    <h2>핵심 구현 및 설계</h2><ul>{project.highlights.map(item=><li>{item}</li>)}</ul>
+    <h2>관련 자료</h2><p><a href={project.repoUrl}>GitHub 소스 코드 ↗</a></p>
+    {project.postUrl && <p><a href={project.postUrl}>개발 및 학습 기록 →</a></p>}
+  </article>
+</Layout>
+<style>.reading{max-width:760px;margin:auto}</style>
