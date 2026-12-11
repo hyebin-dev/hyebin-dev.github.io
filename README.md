@@ -10,7 +10,7 @@ GitHub 레포에 푸시하면 자동으로 Pages에 배포됩니다.
 - 콘솔 게임(**Tap Run**), 웹 서비스(**Naebang Real Estate**), 공부 레포(**java-practice**) 등  
   GitHub에 있는 프로젝트들을 한눈에 볼 수 있도록 정리한 사이트입니다.
 - 홈 / Projects / Posts / About / Resume 5개의 페이지로 구성되어 있고,
-  **심플한 화이트 배경 + 파스텔 포인트 컬러** 컨셉으로 디자인했습니다.
+  **화이트 배경 + 블루 포인트 컬러** 컨셉으로 디자인했습니다.
 - 포트폴리오용 프로젝트뿐 아니라, 공부 루틴과 회고 글도 같이 모아두는 것을 목표로 합니다.
 
 ---
@@ -18,8 +18,8 @@ GitHub 레포에 푸시하면 자동으로 Pages에 배포됩니다.
 ## 🧩 주요 기능
 
 - **Home**
-  - 간단 자기소개, 현재 공부/진행 중인 작업 소개
-  - 대표 프로젝트 3개 카드(Tap Run, Naebang Real Estate, java-practice)
+  - 백엔드 개발 학습 방향과 관심 분야 소개
+  - 대표 프로젝트(Tap Run, Naebang Real Estate) 및 Java·SQL·Python 코딩테스트 저장소
   - 최근 글(회고/공부 정리) 하이라이트
 
 - **Projects**
@@ -62,7 +62,7 @@ npm install
 # 개발 서버 실행
 npm run dev
 # → http://localhost:4321 에서 확인
-````
+```
 
 빌드/프리뷰:
 
@@ -92,6 +92,8 @@ npm run preview
 
 ```text
 src/
+  data/
+    content.ts         # 프로젝트 및 게시글 공통 메타데이터
   layouts/
     Layout.astro       # 헤더/푸터/공통 레이아웃
   pages/
@@ -121,16 +123,16 @@ public/
 * **홈 화면 문구 & 대표 프로젝트**
 
   * `src/pages/index.astro`
-  * 자기소개 문장, Now Building 영역, Featured Projects 카드 내용을 수정
+  * 자기소개 문장, 학습 분야, 코딩테스트 저장소 링크를 수정
 
 * **프로젝트 카드/설명**
 
   * `src/pages/projects.astro`
-  * 새로운 프로젝트를 추가하거나 순서를 바꾸고 싶을 때 이 파일에서 배열 수정
+  * 새로운 프로젝트를 추가하거나 순서를 바꾸려면 `src/data/content.ts`의 `projects` 배열 수정
 
 * **글 추가**
 
-  * 목록: `src/pages/posts/index.astro`에 새 글 메타데이터 추가
+  * 목록: `src/data/content.ts`의 `posts` 배열에 새 글 메타데이터 추가
   * 본문: `src/pages/posts/새-글-이름.astro` 파일을 하나 더 만들고 내용을 작성
 
 * **About / Resume**
@@ -141,7 +143,7 @@ public/
 
 ## 📌 TODO (계획)
 
-* OTT/예약 시스템 등 신규 포트폴리오 프로젝트 추가
+* 신규 포트폴리오 프로젝트 추가
 * 프로젝트별 상세 페이지 분리 (`/projects/taprun` 등)
 * 이력서 PDF 업로드 및 링크 연결
 * 글 템플릿 정리 및 글 작성 루틴 만들기
