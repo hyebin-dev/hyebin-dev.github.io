@@ -71,3 +71,7 @@ draft: true
 PR에서 빌드와 주요 생성 파일을 검사합니다. main에 병합하면 GitHub Actions가 Pages에 배포합니다. npm audit 결과는 검토 후 별도 변경으로 해결합니다. node_modules와 dist는 커밋하지 않습니다.
 
 외부 방문자 분석, 댓글 시스템, 이력서 PDF는 아직 연결하지 않았습니다.
+
+## 개인 기여 포트폴리오
+
+[Build My Home 개인 기여 및 PR 기록](https://github.com/hyebin-dev/hyebin-dev/blob/main/docs/build-my-home-portfolio.md)을 통해 팀 원본과 개인 작업의 증빙을 구분합니다. 기술 글을 추가할 때 구현 당시 사실, 현재 확인 가능한 코드/PR, 향후 개선안을 구분합니다.
