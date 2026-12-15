@@ -15,7 +15,7 @@ const studyRepos = [
     <div>
       <p class="eyebrow">BACKEND DEVELOPER · GROWTH LOG</p>
       <h1 id="intro-title">안녕하세요,<br />김혜빈입니다<span>.</span></h1>
-      <p class="intro">Java와 Spring으로 백엔드를 공부합니다. 게임 보상의 중복 지급을 막는 방법부터 서로 다른 형식의 매물 가격까지, 프로젝트에서 만난 문제를 코드로 풀어 씁니다.</p>
+      <p class="intro">Java와 Spring으로 백엔드를 공부합니다. 게임 보상을 한 번만 지급하는 방법과 매물 가격을 같은 단위로 비교하는 과정 등 프로젝트에서 배운 내용을 기록합니다.</p>
       <div class="actions">
         <a class="primary" href="/posts/">개발 글 읽기 <span aria-hidden="true">→</span></a>
         <a class="secondary" href="/projects/">프로젝트 보기 <span aria-hidden="true">→</span></a>
@@ -82,7 +82,7 @@ const studyRepos = [
   .eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .12em; color: var(--text-muted); margin: 0 0 10px; }
   h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.25; letter-spacing: -.055em; margin: 0 0 18px; }
   h1 span { color: var(--accent); }
-  .intro { max-width: 510px; margin: 0; font-size: 16px; color: var(--text-muted); line-height: 1.85; }
+  .intro { word-break: keep-all; max-width: 510px; margin: 0; font-size: 16px; color: var(--text-muted); line-height: 1.85; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
   .actions a { padding: 10px 17px; border-radius: 8px; font-size: 14px; font-weight: 650; border: 1px solid var(--border-subtle); }
   .primary { background: var(--text-main); color: var(--bg); }

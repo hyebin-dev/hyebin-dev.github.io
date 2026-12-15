@@ -1,39 +1,39 @@
 ---
-title: "java-practice 레포로 유지하는 Java 감각"
-description: "주차별·난이도별 폴더 구조와 한 문제당 한 커밋 규칙을 중심으로, 꾸준히 Java/자료구조 감각을 유지하기 위한 공부 루틴을 정리했습니다."
-category: "java"
-tags: ["Java","자료구조","알고리즘"]
+title: "주차별로 정리한 Java 연습 문제를 다시 푸는 방법"
+description: "java-practice 저장소에서 문제를 찾고 패키지 경로에 맞춰 실행한 뒤, 같은 문제를 푼 두 가지 방법을 비교합니다."
+category: java
+tags: ["Java", "자료구조", "알고리즘"]
 repo: "https://github.com/hyebin-dev/java-practice"
 ---
 
-## 1. 목표: “테스트 대비”가 아니라 “감각 유지”
+예전에 푼 달팽이 배열 문제를 다시 열어 보니 같은 주차에 파일이 두 개 있었습니다. 두 코드 모두 정사각형 바깥부터 안쪽까지 시계 방향으로 숫자를 채웁니다. 차이는 **언제 방향을 바꿀지 결정하는 방법**입니다.
 
-이 레포의 목표는 단기간 코딩테스트 대비가 아니라 **Java와 기본 알고리즘에 계속 손이 가게 만드는 것**입니다.
+## 문제를 찾는 기준
 
-그래서 난이도를 무리하게 끌어올리기보다, 기초·중급·심화 문제를 골고루 섞어서 꾸준히 반복하는 식으로 구성했습니다.
+[java-practice](https://github.com/hyebin-dev/java-practice)는 주차를 먼저 나누고 그 안에서 난이도를 구분합니다. 1주 차와 2주 차는 `basic`, `intermediate`, `advanced`로 나뉘고, 3주 차는 `basic`까지 정리했습니다. 플랫폼에서 푼 문제는 [Java 코딩테스트 저장소](https://github.com/hyebin-dev/java-coding-test)에 따로 둡니다.
 
-## 2. Week / 난이도 폴더 구조
+## 패키지 이름까지 입력해야 실행된다
 
-폴더는 크게 주차와 난이도로 나눴습니다.
+[SnailArray.java](https://github.com/hyebin-dev/java-practice/blob/main/week01/advanced/SnailArray.java)의 첫 줄은 `package week01.advanced;`입니다. 저장소 최상위에서 두 파일을 컴파일하고, `out`을 클래스 경로로 지정해 실행합니다.
 
-- week01/basic, intermediate, advanced
-- week02/basic, intermediate, advanced
-- week03/basic …
+```sh
+javac -encoding UTF-8 -d out week01/advanced/SnailArray.java week01/advanced/SnailArray2.java
+java -cp out week01.advanced.SnailArray
+java -cp out week01.advanced.SnailArray2
+```
 
-이렇게 나누어 두면 나중에 “Week02 중급 문제만 다시 보고 싶다”처럼 원하는 영역만 골라서 복습하기 편합니다.
+각 프로그램에서 `4`를 입력했을 때 두 결과의 첫 줄은 `1 2 3 4`, 마지막 줄은 `10 9 8 7`입니다. 가운데 네 칸에는 13부터 16까지 들어갑니다.
 
-## 3. 문제 1개 = 커밋 1개
+## 두 풀이의 방향 전환 조건
 
-커밋 규칙은 **문제 1개당 커밋 1개**입니다. 커밋 메시지는 `feat(week02/basic): add ReverseString.java` 처럼 어느 주차/난이도에서 어떤 파일이 추가·수정됐는지 바로 알 수 있게 작성합니다.
+첫 번째 풀이는 다음 칸이 배열 안에 있는지, 아직 0인지 확인합니다. 이미 숫자가 들어 있거나 범위를 벗어나면 오른쪽, 아래, 왼쪽, 위 순으로 방향을 바꿉니다. 결과 배열 자체가 방문 여부를 알려 줍니다.
 
-이렇게 하면 깃 로그를 보는 것만으로도 최근에 어떤 유형을 풀었는지 빠르게 복기할 수 있습니다.
+[두 번째 풀이](https://github.com/hyebin-dev/java-practice/blob/main/week01/advanced/SnailArray2.java)는 아직 채우지 않은 직사각형의 위, 아래, 왼쪽, 오른쪽 경계를 기억합니다. 맨 윗줄을 채우면 `top`을 한 칸 내리고, 오른쪽 열을 채우면 `right`를 한 칸 왼쪽으로 옮깁니다.
 
-## 4. 실행 방법은 단순하게
+두 풀이 모두 N²칸을 채웁니다. 다시 풀 때는 정답을 보기 전에 ‘한 변을 다 채웠다는 사실을 어떻게 알 수 있을까?’부터 생각해 봅니다.
 
-각 문제는 **단일 Java 파일**로 작성하고, IDE에서 바로 실행하거나, 필요하면 콘솔에서 `javac 파일명.java`, `java 파일명`만으로 실행할 수 있게 유지하고 있습니다.
+## 풀이를 기록하는 단위
 
-별도 빌드 스크립트를 만들지 않은 대신, “어디서든 바로 열어 실행할 수 있다”는 점을 더 중요하게 두었습니다.
+한 문제를 한 커밋으로 남기는 것을 기본으로 합니다. 풀이를 수정할 때는 어느 경계 조건에서 결과가 달라졌는지 적어 두면 다음에 같은 실수를 찾기 쉽습니다.
 
-## 5. 앞으로 채우고 싶은 부분
-
-아직 Week03 이후는 비어있는 부분이 많습니다. 향후에는 자료구조별로 묶인 문제 모음과 실전 코딩테스트 난이도의 문제도 조금씩 추가해 나갈 계획입니다.
+[오목과 세대별 시뮬레이션도 함께 복습하기](/posts/week01-review/)
