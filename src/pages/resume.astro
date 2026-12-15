@@ -1,41 +1,30 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { projects } from "../data/content";
 ---
-
-<Layout title="Resume — hyebin-dev">
-  <section class="resume">
-    <h1>Resume</h1>
-    <p>
-      이력서는 아직 정리 중입니다. PDF 형태로 정리되면
-      GitHub 저장소나 Notion 링크로 연결해 둘 예정입니다.
-    </p>
-    <p>
-      그 전까지는
-      <a href="/projects">Projects 페이지</a>와
-      <a href="/about">About 페이지</a>에서 경험을 확인하실 수 있습니다.
-    </p>
-  </section>
+<Layout title="Resume — 김혜빈" description="백엔드 개발을 공부하는 김혜빈의 프로젝트와 주요 구현 기록입니다.">
+  <article class="prose resume">
+    <header class="page-heading">
+      <p class="eyebrow">BACKEND DEVELOPER</p>
+      <h1>김혜빈</h1>
+      <p>Java와 Spring Boot로 웹 서비스를 개발합니다. 같은 요청이 다시 들어오거나 여러 사용자가 동시에 작업해도 데이터가 일관되게 유지되는 구조에 관심이 있습니다.</p>
+      <a href="https://github.com/hyebin-dev">GitHub ↗</a>
+    </header>
+    <h2>주요 프로젝트</h2>
+    {projects.filter(p => p.id !== "java-practice").map(p => (
+      <section>
+        <h3><a href={"/projects/" + p.id + "/"}>{p.name.split(" — ")[0]}</a></h3>
+        <p class="role">{p.period} · {p.role}</p>
+        <p>{p.summary}</p>
+        <ul class="tags">{p.stack.map(s => <li>{s}</li>)}</ul>
+      </section>
+    ))}
+    <h2>학습 기록</h2>
+    <p>컴퓨터공학을 전공하고 공공데이터 융합 풀스택 개발자 과정을 수료했습니다. 현재는 <a href="/posts/">기술 블로그</a>에 개발 과정과 문제 해결 방법을 정리하고 있습니다.</p>
+  </article>
 </Layout>
-
 <style>
-  .resume {
-    max-width: 720px;
-    margin: 0 auto;
-    font-size: 14px;
-    line-height: 1.8;
-  }
-
-  .resume h1 {
-    margin-top: 0;
-    margin-bottom: 8px;
-    font-size: 24px;
-  }
-
-  .resume a {
-    color: var(--accent);
-  }
-
-  .resume a:hover {
-    text-decoration: underline;
-  }
+  .resume { max-width: 740px; margin: auto; }
+  section { padding: 4px 0 20px; border-bottom: 1px solid var(--border-subtle); }
+  .role { color: var(--text-muted); font-size: 14px; }
 </style>

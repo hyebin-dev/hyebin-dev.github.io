@@ -5,6 +5,14 @@ Java와 Spring을 중심으로 개발 경험, 프로젝트 및 학습 기록을 
 - [블로그](https://hyebin-dev.github.io/)
 - [GitHub Actions](https://github.com/hyebin-dev/hyebin-dev.github.io/actions)
 
+## 프로젝트와 개발 기록
+
+| 프로젝트 | 실행 화면 | 기술 글 |
+| --- | --- | --- |
+| [Build My Home](https://github.com/three-dev-team/build-my-home) | [시연 영상](https://www.youtube.com/watch?v=t57Ejpxnj6k) | [낚시 게이지와 서버 판정](https://hyebin-dev.github.io/posts/build-my-home-fishing/) |
+| [내방](https://github.com/hyebin-dev/naebang-real-estate) | [데모](https://hyebin-dev.github.io/demos/naebang/) | [가격 변환과 필터](https://hyebin-dev.github.io/posts/naebang-price-filters/) |
+| [Tap Run](https://github.com/hyebin-dev/taprun) | [AI 대전 GIF](public/media/taprun.gif) | [입력 간격과 랭킹](https://hyebin-dev.github.io/posts/taprun-retro/) |
+
 ## 로컬 실행
 
 Node.js 22 및 npm을 사용합니다.
@@ -15,6 +23,18 @@ npm run dev
 npm run build
 npm run preview
 ```
+
+## 데모 갱신
+
+정적 호스팅용 파일은 `public/demos/naebang/index.html`에 둡니다. 원본과 블로그 저장소가 같은 상위 폴더에 있을 때 블로그 루트에서 다음 명령을 실행하면 데모와 두 GIF를 다시 가져올 수 있습니다.
+
+```sh
+node ../naebang-real-estate/demo/export.mjs public/demos/naebang/index.html
+cp ../naebang-real-estate/demo/assets/explore.gif public/media/naebang.gif
+cp ../taprun/assets/demo.gif public/media/taprun.gif
+```
+
+블로그 빌드 자체에는 다른 저장소나 지도 키가 필요하지 않습니다.
 
 ## 게시글 작성
 

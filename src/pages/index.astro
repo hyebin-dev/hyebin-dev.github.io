@@ -15,9 +15,10 @@ const studyRepos = [
     <div>
       <p class="eyebrow">BACKEND DEVELOPER · GROWTH LOG</p>
       <h1 id="intro-title">안녕하세요,<br />김혜빈입니다<span>.</span></h1>
-      <p class="intro">Java와 Spring을 중심으로 웹 백엔드 개발을 공부하고 있습니다. 프로젝트를 만들며 배운 설계와 구현 과정, 문제 해결 경험을 기록합니다.</p>
+      <p class="intro">Java와 Spring으로 백엔드를 공부합니다. 게임 보상의 중복 지급을 막는 방법부터 서로 다른 형식의 매물 가격까지, 프로젝트에서 만난 문제를 코드로 풀어 씁니다.</p>
       <div class="actions">
-        <a class="primary" href="/projects">프로젝트 보기 <span aria-hidden="true">→</span></a>
+        <a class="primary" href="/posts/">개발 글 읽기 <span aria-hidden="true">→</span></a>
+        <a class="secondary" href="/projects/">프로젝트 보기 <span aria-hidden="true">→</span></a>
         <a class="secondary" href="https://github.com/hyebin-dev">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -42,14 +43,28 @@ const studyRepos = [
           <h3><a href={"/projects/" + project.id}>{project.name.split(" — ")[0]}</a></h3>
           <p class="summary">{project.summary}</p>
           <ul class="tags" aria-label="사용 기술">{project.stack.map(item => <li>{item}</li>)}</ul>
-          <a class="more project-link" href={"/projects/" + project.id}>자세히 보기 →</a>
+          <div class="project-link">
+            <a class="more" href={"/projects/" + project.id + "/"}>상세 보기 →</a>
+            {project.demo && <a class="more" href={project.demo.url}>{project.demo.label}</a>}
+          </div>
         </article>
+      ))}
+    </div>
+  </section>
+  <section class="section" aria-labelledby="posts-title">
+    <div class="section-header">
+      <div><p class="eyebrow">02 / NOTES</p><h2 id="posts-title">Posts</h2></div>
+      <a class="more" href="/posts">전체 글 →</a>
+    </div>
+    <div class="post-list">
+      {posts.map(post => (
+        <PostCard post={post} />
       ))}
     </div>
   </section>
   <section class="section" aria-labelledby="study-title">
     <div class="section-header">
-      <div><p class="eyebrow">02 / STUDY</p><h2 id="study-title">Coding Test</h2></div>
+      <div><p class="eyebrow">03 / STUDY</p><h2 id="study-title">Coding Test</h2></div>
     </div>
     <p class="summary">문제 풀이와 학습 이력을 언어별 저장소에 정리합니다.</p>
     <div class="study-grid">
@@ -58,17 +73,6 @@ const studyRepos = [
           <strong>{name}</strong><span aria-hidden="true">↗</span>
           <small>{repo}</small>
         </a>
-      ))}
-    </div>
-  </section>
-  <section class="section" aria-labelledby="posts-title">
-    <div class="section-header">
-      <div><p class="eyebrow">03 / NOTES</p><h2 id="posts-title">Posts</h2></div>
-      <a class="more" href="/posts">전체 글 →</a>
-    </div>
-    <div class="post-list">
-      {posts.map(post => (
-        <PostCard post={post} />
       ))}
     </div>
   </section>
@@ -104,7 +108,8 @@ const studyRepos = [
   .summary { font-size: 14px; line-height: 1.8; color: var(--text-muted); margin: 0; }
   .tags { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
   .tags li { background: var(--bg-soft); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 3px 8px; font-size: 11px; color: var(--text-muted); }
-  .project-link { margin-top: auto; padding-top: 6px; }
+  .project-link { display: flex; flex-wrap: wrap; gap: 14px; margin-top: auto; padding-top: 6px; }
+  .project:first-child { grid-column: 1 / -1; background: var(--bg-soft); }
   .study-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
   .study { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; }
   .study:hover { border-color: var(--accent); background: var(--bg-soft); }

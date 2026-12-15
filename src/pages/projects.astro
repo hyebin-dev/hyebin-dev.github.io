@@ -8,8 +8,7 @@ import { projects } from "../data/content";
   <section class="page-header">
     <h1>Projects</h1>
     <p>
-      실제로 만들고 있는 서비스형 프로젝트와 콘솔 미니게임, 그리고
-      꾸준히 진행 중인 Java 문제풀이 레포를 정리했습니다.
+      실시간 게임, 부동산 매물 탐색, Java 실습에서 맡은 역할과 구현 방법을 정리했습니다.
     </p>
   </section>
 
@@ -39,9 +38,10 @@ import { projects } from "../data/content";
         <div class="project-links">
           <a href={"/projects/"+project.id}>상세 보기 →</a>
           <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-            GitHub 레포 보기 →
+            GitHub ↗
           </a>
-          {project.postUrl && <a href={project.postUrl}>관련 글/정리 보러가기 →</a>}
+          <a href={project.postUrl}>개발 글 →</a>
+          {project.demo && <a href={project.demo.url}>{project.demo.label}</a>}
         </div>
       </article>
     ))}
