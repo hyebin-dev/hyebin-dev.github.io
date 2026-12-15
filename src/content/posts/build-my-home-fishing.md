@@ -57,4 +57,4 @@ if (!session.resolved.compareAndSet(false, true)) return;
 - 성공 구간의 양 끝에서 입력 지연을 달리하면 판정이 어떻게 달라지는가?
 - 마지막 입력과 시간 초과가 경합할 때 보상 수량과 결과 메시지가 한 번씩만 반영되는가?
 
-[프로젝트 소개](/projects/build-my-home/) · [시연 영상](https://www.youtube.com/watch?v=t57Ejpxnj6k)
+[프로젝트 소개](/projects/build-my-home/) · [시연 영상](https://www.youtube.com/watch?v=t57Ejpxnj6k) · [개인 기여 및 PR 전체 기록](https://github.com/hyebin-dev/hyebin-dev/blob/main/docs/build-my-home-portfolio.md)
