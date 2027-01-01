@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {MASCOTS,readCollection,collectMascot,collectionComplete} from '../src/utils/mascotCollection.mjs';
+test('collection storage admits known IDs only and deduplicates',()=>{assert.deepEqual(readCollection('["hedgehog","bad","hedgehog"]'),['hedgehog']);assert.deepEqual(readCollection('!'),[]);});
+test('collection is idempotent and detects all five genuine characters',()=>{const empty=[],x=collectMascot(empty,'hedgehog');assert.deepEqual(x,['hedgehog']);assert.strictEqual(collectMascot(x,'hedgehog'),x);assert.strictEqual(collectMascot(x,'unknown'),x);assert.equal(collectionComplete(x),false);assert.equal(collectionComplete(MASCOTS.map(m=>m.id)),true);});

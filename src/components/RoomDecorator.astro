@@ -1,0 +1,158 @@
+---
+import { FURNITURE, ROOM_THEMES, ROOM_SIZE, ROOM_COLS, initialRoom, roomSvg } from "../utils/roomDecorator.mjs";
+interface Props { id?: string }
+const { id = "room" } = Astro.props;
+const starter = initialRoom();
+---
+<section class="room-decorator" id={id} data-room aria-labelledby={id + "-title"}>
+  <header class="room-head">
+    <div><p class="room-kicker">PLAYABLE PROJECT / 02</p><h2 id={id + "-title"}>My Little Room <span aria-hidden="true">✦</span></h2></div>
+    <span class="room-edition">BUILD MY HOME · WEB EDITION</span>
+  </header>
+  <p class="room-intro">작은 방을 마음대로 꾸며 보세요. 원작의 집 꾸미기에서 영감을 받은 별도 웹 미니 체험입니다.</p>
+  <div class="room-layout">
+    <div class="room-scene">
+      <div class="room-art" data-art aria-hidden="true" set:html={roomSvg(starter)}></div>
+      <div class="room-tiles" role="group" aria-label="방의 가구 배치 칸" aria-describedby={id + "-instructions"}>
+        {Array.from({length: ROOM_SIZE}, (_,i) => <button type="button" data-cell={i} tabindex={i===0 ? 0 : -1} aria-label={`${Math.floor(i / ROOM_COLS)+1}행 ${i%ROOM_COLS+1}열, ${starter.tiles[i] ? FURNITURE[starter.tiles[i]].name : "빈 칸"}`}><span aria-hidden="true"></span></button>)}
+      </div>
+    </div>
+    <div class="room-controls">
+      <div class="room-toolbar"><span class="room-step">01</span><h3>가구 고르기</h3><span class="room-count" data-count>4 / 20</span></div>
+      <div class="room-palette" role="group" aria-label="배치할 가구 선택">
+        {Object.entries(FURNITURE).map(([key,item]) => <button type="button" data-item={key} aria-pressed="false"><span aria-hidden="true">{item.icon}</span>{item.name}</button>)}
+      </div>
+      <div class="room-toolbar wall-label"><span class="room-step">02</span><h3>방 분위기</h3></div>
+      <div class="room-themes" role="group" aria-label="방 색감 선택">
+        {Object.entries(ROOM_THEMES).map(([key,theme]) => <button type="button" data-room-theme={key} aria-pressed={key==="cream"}><span style={`--swatch:${theme.wall}`} aria-hidden="true"></span>{theme.name}</button>)}
+      </div>
+      <div class="room-toolbar wall-label"><span class="room-step">03</span><h3>편집 도구</h3></div>
+      <div class="room-tools" role="group" aria-label="편집 도구">
+        <button type="button" data-select aria-pressed="true">↗ 선택·이동</button><button type="button" data-remove disabled>− 삭제</button>
+        <button type="button" data-undo disabled>↶ 되돌리기</button><button type="button" data-clear>⌫ 비우기</button>
+      </div>
+    </div>
+  </div>
+  <p class="room-status" role="status" aria-live="polite" aria-atomic="true" data-room-status>가구를 골라 빈 칸을 누르거나, 배치된 가구를 선택해 옮겨 보세요.</p>
+  <p class="room-tip" id={id + "-instructions"}><kbd>Tab</kbd> 으로 방에 들어가고 <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 로 칸을 이동, <kbd>Enter</kbd> 또는 <kbd>Space</kbd> 로 배치·선택하세요. 터치로도 이용할 수 있어요.</p>
+  <footer class="room-footer">
+    <div><span>꾸민 방은 이 브라우저에만 저장됩니다.</span><a href="https://github.com/three-dev-team/build-my-home">원작 프로젝트 ↗</a></div>
+    <button type="button" class="room-save" data-room-save>방 이미지 저장 <span aria-hidden="true">↓</span></button>
+  </footer>
+  <noscript><p>방을 직접 꾸미려면 JavaScript를 켜 주세요. 위의 방은 예시입니다.</p></noscript>
+</section>
+<script>
+  import { ROOM_COLS, ROOM_ROWS, ROOM_STORAGE_KEY, FURNITURE, readRoom, initialRoom, placeItem, moveItem, removeItem, chooseTheme, clearRoom, roomSvg } from "../utils/roomDecorator.mjs";
+  for (const room of document.querySelectorAll<HTMLElement>("[data-room]")) {
+    const q = <T extends HTMLElement>(s:string) => room.querySelector<T>(s)!;
+    const cells = [...room.querySelectorAll<HTMLButtonElement>("[data-cell]")];
+    const palette = [...room.querySelectorAll<HTMLButtonElement>("[data-item]")];
+    const themes = [...room.querySelectorAll<HTMLButtonElement>("[data-room-theme]")];
+    const selectButton = q<HTMLButtonElement>("[data-select]");
+    const removeButton = q<HTMLButtonElement>("[data-remove]");
+    const undoButton = q<HTMLButtonElement>("[data-undo]");
+    const clearButton = q<HTMLButtonElement>("[data-clear]");
+    const saveButton = q<HTMLButtonElement>("[data-room-save]");
+    let state = initialRoom(), selected: number | null = null, pendingItem: string | null = null;
+    let history: Array<typeof state> = [];
+    try { state = readRoom(localStorage.getItem(ROOM_STORAGE_KEY)); } catch {}
+    const say = (message: string) => { q("[data-room-status]").textContent = message; };
+    const label = (item: string) => FURNITURE[item as keyof typeof FURNITURE]?.name || "가구";
+    function persist() {
+      try { localStorage.setItem(ROOM_STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    function draw() {
+      q("[data-art]").innerHTML = roomSvg(state);
+      q("[data-count]").textContent = state.tiles.filter(Boolean).length + " / " + cells.length;
+      for (const [i,button] of cells.entries()) {
+        const item = state.tiles[i];
+        button.setAttribute("aria-label", `${Math.floor(i/ROOM_COLS)+1}행 ${i%ROOM_COLS+1}열, ${item ? label(item) : "빈 칸"}${selected===i ? ", 선택됨" : ""}`);
+        button.setAttribute("aria-pressed", String(selected===i));
+        button.dataset.occupied = String(Boolean(item));
+      }
+      palette.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.item===pendingItem)));
+      themes.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.roomTheme===state.theme)));
+      selectButton.setAttribute("aria-pressed", String(pendingItem===null));
+      removeButton.disabled = selected===null;
+      undoButton.disabled = history.length===0;
+      clearButton.disabled = !state.tiles.some(Boolean);
+    }
+    function change(next: typeof state) {
+      if (next === state) return false;
+      history = [...history.slice(-19), state]; state = next;
+      persist(); return true;
+    }
+    function activate(index:number) {
+      const item = state.tiles[index];
+      if (pendingItem) {
+        if (item) { say("가구가 있는 칸입니다. 빈 칸에 배치해 주세요."); return; }
+        if (change(placeItem(state,index,pendingItem))) say(label(pendingItem)+" 배치 완료! 다른 빈 칸에 더 놓을 수 있어요.");
+      } else if (item) {
+        if (selected === index) { selected = null; say("가구 선택을 해제했습니다."); }
+        else { selected = index; say(label(item)+" 선택됨. 빈 칸을 누르면 이동합니다."); }
+      } else if (selected !== null) {
+        const name = label(state.tiles[selected]);
+        if (change(moveItem(state,selected,index))) { selected = index; say(name+" 이동 완료!"); }
+      } else say("먼저 가구를 선택하거나 배치할 물건을 골라 주세요.");
+      draw();
+    }
+    function focusCell(i:number) {
+      cells.forEach((button,n)=>button.tabIndex=n===i?0:-1); cells[i].focus({preventScroll:true});
+    }
+    cells.forEach((button,i)=>{
+      button.addEventListener("click",()=>{focusCell(i);activate(i);});
+      button.addEventListener("focus",()=>cells.forEach((b,j)=>b.tabIndex=j===i?0:-1));
+      button.addEventListener("keydown",(event)=>{
+        let next=i, row=Math.floor(i/ROOM_COLS), col=i%ROOM_COLS;
+        if(event.key==="ArrowLeft" && col>0) next--;
+        else if(event.key==="ArrowRight" && col<ROOM_COLS-1) next++;
+        else if(event.key==="ArrowUp" && row>0) next-=ROOM_COLS;
+        else if(event.key==="ArrowDown" && row<ROOM_ROWS-1) next+=ROOM_COLS;
+        else if(event.key==="Home") next=row*ROOM_COLS;
+        else if(event.key==="End") next=row*ROOM_COLS+ROOM_COLS-1;
+        else return;
+        event.preventDefault();focusCell(next);
+      });
+    });
+    palette.forEach(button=>button.addEventListener("click",()=>{
+      pendingItem = button.dataset.item || null; selected=null;
+      if(pendingItem) say(label(pendingItem)+" 선택됨. 방의 빈 칸을 누르세요."); draw();
+    }));
+    themes.forEach(button=>button.addEventListener("click",()=>{
+      if(change(chooseTheme(state,button.dataset.roomTheme))) say("방 색감을 바꿨어요."); draw();
+    }));
+    selectButton.addEventListener("click",()=>{pendingItem=null;selected=null;say("배치된 가구를 선택해 빈 칸으로 옮겨 보세요.");draw();});
+    removeButton.addEventListener("click",()=>{if(selected!==null){const name=label(state.tiles[selected]);change(removeItem(state,selected));selected=null;say(name+" 삭제 완료!");draw();selectButton.focus();}});
+    undoButton.addEventListener("click",()=>{const previous=history.pop();if(previous){state=previous;selected=null;pendingItem=null;persist();say("마지막 편집을 되돌렸어요.");draw();if(undoButton.disabled)selectButton.focus();}});
+    clearButton.addEventListener("click",()=>{if(change(clearRoom(state))){selected=null;pendingItem=null;say("방을 비웠어요. 되돌리기로 복원할 수 있습니다.");draw();selectButton.focus();}});
+    saveButton.addEventListener("click",async()=>{
+      saveButton.disabled=true;
+      let svgUrl:string|undefined;
+      try {
+        svgUrl=URL.createObjectURL(new Blob([roomSvg(state)],{type:"image/svg+xml;charset=utf-8"}));
+        const image=new Image();
+        await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error("image"));image.src=svgUrl!;});
+        const canvas=document.createElement("canvas");canvas.width=1000;canvas.height=840;
+        const ctx=canvas.getContext("2d");if(!ctx)throw new Error("canvas");ctx.drawImage(image,0,0,1000,840);
+        const png=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));if(!png)throw new Error("png");
+        const link=document.createElement("a");const downloadUrl=URL.createObjectURL(png);link.href=downloadUrl;link.download="my-little-room.png";
+        document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),3000);
+        say("PNG 이미지 저장을 요청했어요. 다운로드 폴더를 확인해 주세요.");
+      } catch {say("이미지 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");}
+      finally {if(svgUrl)URL.revokeObjectURL(svgUrl);saveButton.disabled=false;}
+    });
+    draw();
+  }
+</script>
+<style>
+.room-decorator{--room-ink:#f9f4eb;--room-muted:#b7c3cf;--room-accent:#ffcf9d;min-width:0;border:1px solid #536273;border-radius:13px;padding:19px 20px 14px;background:radial-gradient(ellipse at 0 100%,#5c4d433d,transparent 50%),linear-gradient(145deg,#1a2833,#17232d 70%);color:var(--room-ink);box-shadow:0 15px 44px #070d2044;line-height:1.4}
+.room-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.room-kicker{font:700 10px ui-monospace,monospace;letter-spacing:.12em;color:var(--room-muted);margin:0 0 5px}.room-head h2{font-size:clamp(27px,4vw,39px);font-weight:850;letter-spacing:-.065em;margin:0;line-height:1.1}.room-head h2 span{color:var(--room-accent);font-size:.6em;vertical-align:super}.room-edition{color:var(--room-accent);font:700 9px ui-monospace,monospace;letter-spacing:.04em;padding:6px;border:1px solid #806a59;border-radius:5px;white-space:nowrap}.room-intro{font-size:13px;color:var(--room-muted);margin:8px 0 15px;word-break:keep-all}
+.room-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}.room-scene{position:relative;aspect-ratio:500/420;border:1px solid #8c755b;border-radius:9px;overflow:hidden;background:#f8efe2}.room-art{position:absolute;inset:0}.room-art :global(svg){width:100%;height:100%;display:block}.room-tiles{position:absolute;left:5%;top:19.047619%;width:90%;height:76.190476%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));}
+.room-decorator button{font:650 12px system-ui,sans-serif;color:var(--room-ink);background:#2c3c48;border:1px solid #536575;border-radius:6px;cursor:pointer;min-height:44px;padding:7px 9px;touch-action:manipulation}.room-decorator button:focus-visible,.room-decorator a:focus-visible{outline:2px solid var(--room-accent);outline-offset:3px}.room-decorator button:disabled{opacity:.45;cursor:not-allowed}.room-decorator button[aria-pressed="true"]:not([data-cell]){background:var(--room-accent);color:#30261e;border-color:var(--room-accent)}.room-tiles button{min-height:0;padding:0;background:transparent;border:2px solid transparent;border-radius:3px;position:relative}.room-tiles button[aria-pressed="true"]{border-color:#6348a0;background:#9171c52b;box-shadow:inset 0 0 0 2px #fff8}.room-tiles button:focus-visible{outline:3px solid #503384;outline-offset:-3px;z-index:1}.room-tiles button:active{background:#fff4}
+@media(hover:hover) and (pointer:fine){.room-tiles button:hover{border-color:#825eb0;background:#ffffff26}.room-decorator button:not([data-cell]):not(:disabled):hover{border-color:var(--room-accent)}}
+.room-toolbar{display:flex;align-items:center;gap:7px;margin-bottom:7px}.room-step{color:var(--room-accent);font:750 10px ui-monospace,monospace}.room-toolbar h3{margin:0;font-size:12px;letter-spacing:-.015em}.room-count{margin-left:auto;color:var(--room-muted);font:650 11px ui-monospace,monospace}.room-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.room-palette button{padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:1px;min-width:0;white-space:nowrap}.room-palette button span{font-size:22px;line-height:1.1}.room-themes,.room-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.room-themes button{display:flex;gap:5px;justify-content:center;align-items:center;font-size:11px;padding:5px 2px}.room-themes button span{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--swatch);border:1px solid #876e59}.wall-label{margin-top:12px}.room-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.room-tools button{font-size:11px;padding:5px 2px;white-space:nowrap}
+.room-status{min-height:36px;font-size:13px;color:var(--room-accent);font-weight:650;margin:12px 0 4px;word-break:keep-all}.room-tip{font-size:10px;color:var(--room-muted);margin:0 0 12px;line-height:1.8}.room-tip kbd{font:650 10px ui-monospace,monospace;padding:2px 4px;border:1px solid #60728e;border-radius:3px;color:#f0f3fa;background:#273643}.room-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #536273;padding-top:10px}.room-footer div{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:10px;color:var(--room-muted)}.room-footer a{color:var(--room-accent);text-decoration:underline;text-underline-offset:3px}.room-decorator .room-save{background:var(--room-accent);color:#30261e;border-color:var(--room-accent);font-weight:800;padding:8px 12px}.room-decorator .room-save:active{transform:translateY(1px)}.room-decorator noscript p{font-size:12px;color:var(--room-accent)}
+@media(max-width:720px){.room-layout{grid-template-columns:1fr;gap:10px}.room-controls{display:grid;grid-template-columns:1fr;gap:3px}.room-toolbar{margin-bottom:5px}.wall-label{margin-top:8px}.room-scene{max-width:520px;width:100%;margin:auto}}
+@media(max-width:480px){.room-decorator{padding:14px 12px}.room-edition{font-size:8px}.room-palette{grid-template-columns:repeat(4,minmax(0,1fr))}.room-palette button span{font-size:20px}.room-tip{font-size:10px}.room-tools button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.room-decorator .room-save:active{transform:none}}
+</style>
