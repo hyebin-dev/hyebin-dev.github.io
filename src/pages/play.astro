@@ -2,14 +2,14 @@
 import Layout from '../layouts/Layout.astro';
 import JinsangQuiz from '../components/JinsangQuiz.astro';
 import TapRunGame from '../components/TapRunGame.astro';
-import RoomDecorator from '../components/RoomDecorator.astro';
+import BuildMyHomeDemo from '../components/BuildMyHomeDemo.astro';
 import MascotCollection from '../components/MascotCollection.astro';
 ---
-<Layout title="Play — hyebin-dev" description="개발 프로젝트를 재해석한 50m 달리기, 가상 상황 퀴즈, 집 꾸미기와 도감 수집을 즐겨 보세요.">
+<Layout title="Play — hyebin-dev" description="개발 프로젝트를 재해석한 50m 달리기, 가상 상황 퀴즈, Build My Home 보드게임과 도감 수집을 즐겨 보세요.">
   <header class="play-header"><div><p class="eyebrow">PLAY / PROJECTS COME TO LIFE</p><h1>놀이터<span>Playground</span></h1><p>개발을 몰라도 괜찮아요. 만든 프로젝트를 직접 즐겨 볼 수 있는 작은 놀이터입니다.</p></div><div class="play-deco" aria-hidden="true"><img src="/media/covers/penguin.webp" alt="" width="90" height="90"/><img src="/media/covers/pretzel.webp" alt="" width="90" height="90"/></div></header>
-  <nav class="play-nav" aria-label="놀이터 바로가기"><a href="#jinsang-quiz"><span>01</span> 진상 퀴즈</a><a href="#taprun-play"><span>02</span> Tap Run</a><a href="#room"><span>03</span> 방 꾸미기</a><a href="#collection"><span>04</span> 캐릭터 도감</a></nav>
+  <nav class="play-nav" aria-label="놀이터 바로가기"><a href="#jinsang-quiz"><span>01</span> 진상 퀴즈</a><a href="#taprun-play"><span>02</span> Tap Run</a><a href="#room"><span>03</span> Build My Home</a><a href="#collection"><span>04</span> 캐릭터 도감</a></nav>
   <div class="play-games"><JinsangQuiz/><TapRunGame/></div>
-  <div class="play-room"><RoomDecorator/></div>
+  <div class="play-room"><BuildMyHomeDemo/></div>
   <MascotCollection/>
   <p class="play-note">모든 체험은 이 브라우저에서 실행되며, 실서비스의 AI 판정이나 서버 랭킹에 연결되지 않습니다. 기록은 방문한 브라우저에만 남아요.</p>
 </Layout>

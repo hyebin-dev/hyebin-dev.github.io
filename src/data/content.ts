@@ -78,7 +78,7 @@ export const projects: Project[] = [
     ],
     repoUrl: "https://github.com/hyebin-dev/taprun",
     postUrl: "/posts/taprun-retro/",
-    demo: { url: "/projects/taprun/#taprun-play", label: "직접 플레이 →" },
+    demo: { url: "/play/#taprun-play", label: "직접 플레이 →" },
     preview: { src: "/media/taprun.gif", alt: "Tap Run의 50m AI 대전에서 완주 후 랭킹을 확인하는 모습" }
   },
   {

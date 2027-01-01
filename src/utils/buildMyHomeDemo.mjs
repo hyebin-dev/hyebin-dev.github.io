@@ -1,0 +1,40 @@
+// Browser-only, single-player adaptation. Board locations and economy constants:
+// three-dev-team/build-my-home BoardData, GameConstants, ResourceType, HarvestType, HouseLevel.
+export const BOARD = [
+ ['START','시작',507,725,96,85],['FISHING','낚시',605,725,109,85],['MUPANI','무 주식',711,725,106,85],['HARVEST','과일',825,725,101,85],['ITEM','아이템',934,725,99,85],['RESOURCE','재화',1040,725,102,85],['HARVEST','과일',1148,725,107,85],['STAMP_AIRPORT','비행장',1255,725,96,85],['SHOP','상점',1244,642,105,79],['MACHURILLA','마추릴라',1234,562,101,73],['LOAN','대출',1224,490,97,68],['HARVEST','과일',1215,422,93,63],['FISHING','낚시',1206,358,90,60],['RESOURCE','재화',1202,300,83,56],['KK','공연장',1185,245,83,53],['HARVEST','과일',1110,245,80,53],['STAMP_MUSEUM','박물관',1024,245,78,53],['ITEM','아이템',940,245,77,53],['HARVEST','과일',854,245,78,53],['LOAN','대출',768,245,81,53],['RESOURCE','재화',682,245,83,53],['SHOP','상점',602,245,85,53],['SWAP','몽셰르',585,300,88,56],['SWAP','몽셰르',572,358,91,60],['STAMP_GAPDOL','갑돌섬',560,422,94,53],['HARVEST','과일',543,490,99,68],['FISHING','낚시',527,562,102,73],['RESOURCE','재화',509,642,108,79]
+].map(([type,name,x,y,w,h],id)=>({id,type,name,cx:(x+w/2)/1920*100,cy:(y+h/2)/1080*100}));
+export const RESOURCES={WOOD:['목재','🪵',120,60],IRON:['철광석','⛓',80,40],CLOTH:['천','🧵',60,30],BRICK:['벽돌','🧱',140,70],WALLPAPER:['벽지','🖼',200,100],CLAY:['점토','🟤',100,50],FLOORING:['바닥','▧',160,80]};
+export const HARVESTS={APPLE:['사과','🍎',80],ORANGE:['오렌지','🍊',100],PEAR:['배','🍐',120],PEACH:['복숭아','🍑',150],CHERRY:['체리','🍒',200],FISH_SMALL_1:['흰동가리','🐠',100]};
+export const HOUSES=[
+ {name:'없음',bell:0,resources:{},icon:'🌿'},{name:'땅',bell:300,resources:{},icon:'🌱'},{name:'텐트',bell:500,resources:{CLOTH:1,IRON:1},icon:'⛺'},{name:'작은집',bell:1000,resources:{IRON:2,CLAY:2,WOOD:2},icon:'🏡'},{name:'큰집',bell:1800,resources:{IRON:3,CLAY:3,WOOD:3,BRICK:3},icon:'🏠'},{name:'마이홈',bell:3000,resources:{IRON:5,CLAY:5,BRICK:5,CLOTH:5,WALLPAPER:5,FLOORING:5},icon:'🏘'}
+];
+const empty=(keys)=>Object.fromEntries(Object.keys(keys).map(k=>[k,0]));
+export const MAX_ROUNDS=10, STORAGE_KEY='hyebin-bmh-preview-v1';
+export function createGame(rng=Math.random){return {version:1,round:1,position:0,bell:100,loan:0,house:0,resources:empty(RESOURCES),harvests:empty(HARVESTS),stamps:[],radishQty:0,radishPrice:rollPrice(rng),radishExpiry:0,phase:'ready',remaining:0,lastDice:0,fishing:null,log:['섬에 도착했어요! 주사위를 굴려 봐요.']};}
+const pick=(rng,n)=>Math.min(n-1,Math.max(0,Math.floor(rng()*n)));
+const rollPrice=(rng)=>10+pick(rng,141);
+const log=(s,m)=>[m,...s.log].slice(0,8);
+const copy=s=>({...s,resources:{...s.resources},harvests:{...s.harvests},stamps:[...s.stamps],log:[...s.log]});
+export function pathFor(position,dice){const path=[];for(let i=1;i<=dice;i++){const next=(position+i)%BOARD.length;path.push(next);if(i<dice&&['START','SHOP'].includes(BOARD[next].type))return {path,remaining:dice-i};}return {path,remaining:0};}
+function distinctTwo(keys,rng){const list=[...keys];return [list.splice(pick(rng,list.length),1)[0],list[pick(rng,list.length)]];}
+export function move(s,dice,rng=Math.random){if(s.phase!=='ready'&&s.phase!=='continue')return {state:s,path:[]};if(!Number.isInteger(dice)||dice<1||dice>6)return {state:s,path:[]};
+ const next=copy(s),p=pathFor(s.position,dice);next.position=p.path.at(-1);next.remaining=p.remaining;next.lastDice=s.phase==='ready'?dice:s.lastDice;next.phase='event';next.fishing=null;const tile=BOARD[next.position];next.log=log(next,(s.phase==='ready'?`주사위 ${dice}! `:'남은 칸 이동 · ')+tile.name+' 도착');
+ if(tile.type==='RESOURCE'||tile.type==='HARVEST'){const map=tile.type==='RESOURCE'?RESOURCES:HARVESTS,key=tile.type==='RESOURCE'?'resources':'harvests';const keys=tile.type==='RESOURCE'?Object.keys(map):Object.keys(map).filter(k=>!k.startsWith('FISH'));const gains=distinctTwo(keys,rng);for(const k of gains)next[key][k]++;next.log=log(next,gains.map(k=>map[k][0]+' 1개').join(' · ')+' 획득!');}
+ if(tile.type.startsWith('STAMP_')){if(next.stamps.includes(tile.type)){next.bell+=20;next.log=log(next,'이미 모은 스탬프 · 20벨 획득');}else{next.stamps.push(tile.type);next.log=log(next,tile.name+' 스탬프 획득!');}}
+ if(tile.type==='FISHING')next.fishing={center:18+64*rng(),resolved:false,success:false};
+ return {state:next,path:p.path};
+}
+export function finishEvent(s,rng=Math.random){if(s.phase!=='event')return s;const next=copy(s);next.fishing=null;if(s.remaining>0){next.phase='continue';return next;}if(s.round>=MAX_ROUNDS){next.phase='finished';next.log=log(next,'10라운드 완료! 이번 섬 생활 기록을 확인하세요.');return next;}next.phase='ready';next.round++;next.radishPrice=rollPrice(rng);if(next.radishQty&&next.round>=next.radishExpiry){next.radishQty=0;next.radishExpiry=0;next.log=log(next,'보유한 무가 상해서 사라졌어요.');}return next;}
+export function canUpgrade(s){const h=HOUSES[s.house+1];return s.phase==='ready'&&!!h&&s.bell>=h.bell&&Object.entries(h.resources).every(([k,n])=>s.resources[k]>=n);}
+export function upgrade(s){if(!canUpgrade(s))return s;const n=copy(s),h=HOUSES[n.house+1];n.bell-=h.bell;for(const [k,q] of Object.entries(h.resources))n.resources[k]-=q;n.house++;n.log=log(n,h.name+' 완성! 🏡');return n;}
+export function trade(s,kind,key){if(s.phase!=='event'||BOARD[s.position].type!=='SHOP')return s;const n=copy(s);if(kind==='buy'&&RESOURCES[key]&&s.bell>=RESOURCES[key][2]){n.bell-=RESOURCES[key][2];n.resources[key]++;n.log=log(n,RESOURCES[key][0]+' 1개 구매');}
+ else if(kind==='sellResource'&&RESOURCES[key]&&s.resources[key]>0){n.resources[key]--;n.bell+=RESOURCES[key][3];n.log=log(n,RESOURCES[key][0]+' 1개 판매');}
+ else if(kind==='sellHarvest'&&HARVESTS[key]&&s.harvests[key]>0){n.harvests[key]--;n.bell+=HARVESTS[key][2];n.log=log(n,HARVESTS[key][0]+' 1개 판매');}else return s;return n;}
+export function bank(s,kind,amount=100){if(s.phase!=='event'||BOARD[s.position].type!=='LOAN'||!Number.isInteger(amount)||amount<1)return s;const n=copy(s);if(kind==='borrow'&&s.loan+amount<=9999){n.bell+=amount;n.loan+=amount;n.log=log(n,amount+'벨 대출');}
+ else if(kind==='repay'&&s.loan>0){const repay=Math.min(amount,s.loan);if(s.bell<repay)return s;n.bell-=repay;n.loan-=repay;n.log=log(n,repay+'벨 상환');}else return s;return n;}
+export function buyRadish(s,qty=1){if(s.phase!=='event'||BOARD[s.position].type!=='MUPANI'||s.radishQty||!Number.isInteger(qty)||qty<1||qty*s.radishPrice>s.bell)return s;const n=copy(s);n.bell-=qty*s.radishPrice;n.radishQty=qty+2;n.radishExpiry=s.round+4;n.log=log(n,`무 ${qty}개 구매 + 턴 보너스 2개`);return n;}
+export function sellRadish(s){if(s.phase!=='ready'||!s.radishQty)return s;const n=copy(s);const value=n.radishQty*n.radishPrice;n.bell+=value;n.radishQty=0;n.radishExpiry=0;n.log=log(n,`무 판매 · ${value}벨 획득`);return n;}
+export const gaugePosition=ms=>{const t=((ms%1800)+1800)%1800/1800;return (t<=.5?t*2:(1-t)*2)*100;};
+export function fish(s,elapsed){if(s.phase!=='event'||BOARD[s.position].type!=='FISHING'||!s.fishing||s.fishing.resolved)return s;const success=Math.abs(gaugePosition(elapsed)-s.fishing.center)<=15;const n=copy(s);n.fishing={...s.fishing,resolved:true,success};if(success)n.harvests.FISH_SMALL_1++;n.log=log(n,success?'낚시 성공! 흰동가리 1개 획득':'아쉽지만 물고기가 도망갔어요.');return n;}
+export function exchangeStamps(s){if(s.phase!=='event'||BOARD[s.position].type!=='START'||!s.stamps.length)return s;const n=copy(s),reward=[0,50,200,1000][n.stamps.length];n.bell+=reward;n.stamps=[];n.log=log(n,reward+'벨 스탬프 교환 완료');return n;}
+export function restore(raw){try{const s=JSON.parse(raw);if(s?.version!==1||!Number.isInteger(s.round)||s.round<1||s.round>MAX_ROUNDS||!Number.isInteger(s.position)||!BOARD[s.position]||!Number.isInteger(s.house)||!HOUSES[s.house]||!['ready','event','continue','finished'].includes(s.phase)||![s.bell,s.loan,s.remaining,s.radishQty,s.radishPrice,s.radishExpiry,s.lastDice].every(v=>Number.isInteger(v)&&v>=0)||!Array.isArray(s.stamps)||!Array.isArray(s.log))return null;for(const k of Object.keys(RESOURCES))if(!Number.isInteger(s.resources?.[k])||s.resources[k]<0)return null;for(const k of Object.keys(HARVESTS))if(!Number.isInteger(s.harvests?.[k])||s.harvests[k]<0)return null;return s;}catch{return null;}}
