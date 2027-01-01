@@ -152,3 +152,6 @@ body[data-browse="true"] .site-main{max-width:none;padding:0;overflow:hidden}
 .page-heading{border-bottom:1px solid var(--border-subtle);padding-bottom:20px;margin-bottom:28px}.page-heading h1{font-size:clamp(30px,4vw,48px);line-height:1.24}.page-heading p{font-size:16px}.prose{line-height:1.95;font-size:16px}.prose h2{margin-top:42px}.prose pre{border:1px solid #35404f}.tags li{border:none;background:var(--bg-soft);border-radius:4px}
 .post-card h3 a:hover{color:var(--accent)}.post-card .post-meta{font-size:12px}.post-card .tags li{color:var(--text-muted)}
 @media(max-width:700px){.nav-inner{flex-direction:column;align-items:flex-start;gap:8px;padding:10px var(--page-pad)}.nav-links{width:100%;gap:1px}.nav-links a{font-size:12px;padding:8px 7px}.nav-links a[aria-current]::after{left:7px;right:7px}.theme-toggle{min-width:32px;min-height:33px;padding:3px 7px}.site-main{padding:30px var(--page-pad) 48px}}
+
+/* Korean reading rhythm: preserve word boundaries while allowing long identifiers to wrap. */
+.site-main h1,.site-main h2,.site-main h3,.prose p,.prose li{word-break:keep-all;overflow-wrap:anywhere}
