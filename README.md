@@ -2,13 +2,14 @@
 
 Java와 Spring을 중심으로 개발 경험, 프로젝트 및 학습 기록을 정리하는 Astro 기반 정적 사이트입니다.
 
-- [블로그](https://hyebin-dev.github.io/)
+- [블로그](https://hyebin-dev.github.io/) · [About](https://hyebin-dev.github.io/about/) · [Resume](https://hyebin-dev.github.io/resume/)
 - [GitHub Actions](https://github.com/hyebin-dev/hyebin-dev.github.io/actions)
 
 ## 프로젝트와 개발 기록
 
 | 프로젝트 | 실행 화면 | 기술 글 |
 | --- | --- | --- |
+| [진상규명](https://github.com/Silbet/Jinsang-gyumyeong) | [프로젝트 소개](https://hyebin-dev.github.io/projects/jinsang-gyumyeong/) · [개인 기여 증빙](https://github.com/hyebin-dev/hyebin-dev/blob/main/docs/jinsang-portfolio.md) | [비동기 접수와 작업 복구](https://hyebin-dev.github.io/posts/jinsang-job-recovery/) |
 | [Build My Home](https://github.com/three-dev-team/build-my-home) | [시연 영상](https://www.youtube.com/watch?v=t57Ejpxnj6k) | [낚시 게이지와 서버 판정](https://hyebin-dev.github.io/posts/build-my-home-fishing/) |
 | [내방](https://github.com/hyebin-dev/naebang-real-estate) | [데모](https://hyebin-dev.github.io/demos/naebang/) | [가격 변환과 필터](https://hyebin-dev.github.io/posts/naebang-price-filters/) |
 | [Tap Run](https://github.com/hyebin-dev/taprun) | [AI 대전 GIF](public/media/taprun.gif) | [입력 간격과 랭킹](https://hyebin-dev.github.io/posts/taprun-retro/) |
@@ -74,4 +75,4 @@ PR에서 빌드와 주요 생성 파일을 검사합니다. main에 병합하면
 
 ## 개인 기여 포트폴리오
 
-[Build My Home 개인 기여 및 PR 기록](https://github.com/hyebin-dev/hyebin-dev/blob/main/docs/build-my-home-portfolio.md)을 통해 팀 원본과 개인 작업의 증빙을 구분합니다. 기술 글을 추가할 때 구현 당시 사실, 현재 확인 가능한 코드/PR, 향후 개선안을 구분합니다.
+[진상규명 개인 기여 및 PR 기록](https://github.com/hyebin-dev/hyebin-dev/blob/main/docs/jinsang-portfolio.md)과 [Build My Home 개인 기여 및 PR 기록](https://github.com/hyebin-dev/hyebin-dev/blob/main/docs/build-my-home-portfolio.md)을 통해 팀 원본과 개인 작업의 증빙을 구분합니다. 기술 글을 추가할 때 구현 당시 사실, 현재 확인 가능한 코드/PR, 향후 개선안을 구분합니다.
