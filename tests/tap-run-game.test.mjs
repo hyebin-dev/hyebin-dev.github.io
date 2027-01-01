@@ -1,0 +1,8 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { startRace, tapRace, tickRace, deadline, keepBest, readBest, MIN_GAP_MS } from '../src/utils/tapRunGame.mjs';
+test('three-second countdown accepts no movement and rejects sub-60ms taps',()=>{let s=startRace('EASY',0);assert.equal(tapRace(s,2999).meters,0);s=tapRace(s,3059);assert.equal(s.meters,0);s=tapRace(s,3060);assert.equal(s.meters,1);assert.equal(tapRace(s,3119).meters,1);});
+test('fifty valid taps produce a win and cannot move after finish',()=>{let s=startRace('NORMAL',0);for(let i=1;i<=50;i++)s=tapRace(s,3000+i*MIN_GAP_MS);assert.equal(s.phase,'won');assert.equal(s.meters,50);assert.equal(s.resultMs,3000);assert.equal(tapRace(s,10000).meters,50);});
+test('AI wins even with no inputs and uses original speeds',()=>{for(const [d,t] of Object.entries({EASY:50/3,NORMAL:10,HARD:50/9})){let s=startRace(d,0);s=tickRace(s,3000+deadline(d)+1);assert.equal(s.phase,'lost');assert.equal(s.aiMeters,50);assert.equal(s.resultMs,t*1000);}});
+test('ties at exact deadline favor the player when the final tap is valid',()=>{let s=startRace('NORMAL',0);for(let i=1;i<=49;i++)s=tapRace(s,3000+i*180);s=tapRace(s,13000);assert.equal(s.phase,'won');assert.equal(s.resultMs,10000);});
+test('browser best only accepts faster winning times and recovers malformed storage',()=>{const s={difficulty:'EASY',phase:'won',resultMs:6000};assert.deepEqual(keepBest({},s),{EASY:6000});assert.deepEqual(keepBest({EASY:5000},s),{EASY:5000});assert.deepEqual(keepBest({}, {...s,phase:'lost'}),{});assert.deepEqual(readBest('{"NORMAL":5000,"HARD":999999,"UNKNOWN":1}'),{NORMAL:5000});assert.deepEqual(readBest('invalid'),{});});

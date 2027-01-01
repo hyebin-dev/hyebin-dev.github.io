@@ -1,0 +1,65 @@
+---
+interface Props { id?: string }
+const {id='taprun-play'}=Astro.props;
+---
+<section class="arcade" id={id} data-taprun aria-labelledby={`${id}-title`}>
+  <header class="arcade-header"><div><p>PLAYABLE PROJECT / 01</p><h2 id={`${id}-title`}>TAP <em>RUN</em><span>50M</span></h2></div><span class="arcade-live">WEB EDITION</span></header>
+  <div class="arcade-modes" role="group" aria-label="난이도 선택"><button type="button" data-difficulty="EASY" aria-pressed="true">EASY</button><button type="button" data-difficulty="NORMAL" aria-pressed="false">NORMAL</button><button type="button" data-difficulty="HARD" aria-pressed="false">HARD</button><span data-limit>AI 16.67초</span></div>
+  <div class="game-track" aria-label="50미터 경기 진행 상태">
+    <div class="track-labels"><span>🏁 FINISH</span><span>50M DASH</span><span>START</span></div>
+    <div class="lanes"><div class="lane" data-lane="you"><span class="lane-progress" data-player-progress></span><span class="lane-marker" data-player-marker aria-hidden="true">🏃‍♀️</span><span class="lane-label">YOU</span></div><div class="lane" data-lane="cpu"><span class="lane-progress" data-ai-progress></span><span class="lane-marker" data-ai-marker aria-hidden="true">🏃</span><span class="lane-label">AI</span></div><span class="finish-line" aria-hidden="true"></span></div>
+    <div class="arcade-hud"><span>YOUR DISTANCE <strong data-meters>0 / 50m</strong></span><span>TIME <strong data-time>0.00s</strong></span><span>AI <strong data-ai>0.0m</strong></span></div>
+  </div>
+  <p class="game-status" role="status" aria-live="polite" aria-atomic="true" data-status>AI보다 먼저 50m를 달려 보세요!</p>
+  <div class="game-actions"><button type="button" class="game-main" data-play>START GAME <span aria-hidden="true">▶</span></button><button type="button" class="game-quit" data-quit disabled aria-label="경기 취소">↺</button></div>
+  <div class="arcade-tip"><span><kbd>Enter</kbd> <kbd>Space</kbd> 또는 버튼을 연속으로 누르세요.</span><span>BEST <strong data-best>—</strong></span></div>
+  <footer class="arcade-footer"><span>개인 최고기록은 이 브라우저에만 저장됩니다.</span><a href="https://github.com/hyebin-dev/taprun">원본 Java 게임 ↗</a></footer>
+  <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
+</section>
+<script>
+  import {idleRace,startRace,tickRace,tapRace,keepBest,readBest,deadline,COUNTDOWN_MS} from '../utils/tapRunGame.mjs';
+  for(const game of document.querySelectorAll<HTMLElement>('[data-taprun]')){
+    const q=<T extends HTMLElement>(selector:string)=>game.querySelector<T>(selector)!;
+    const main=q<HTMLButtonElement>('[data-play]'), quit=q<HTMLButtonElement>('[data-quit]');
+    let state=idleRace('EASY'),best:Record<string,number>={},raf=0,lastPhase='',lastCountdown=-1;
+    try{best=readBest(localStorage.getItem('tap-run-web-best-v1'));}catch{}
+    const busy=()=>['countdown','running'].includes(state.phase);
+    const fmt=(ms:number)=>(ms/1000).toFixed(2)+'s';
+    function setText(selector:string,value:string){const node=q<HTMLElement>(selector);if(node.textContent!==value)node.textContent=value;}
+    function draw(now=performance.now()){
+      game.dataset.phase=state.phase;
+      q<HTMLElement>('[data-player-marker]').style.right=`calc(${state.meters/50} * (100% - 34px))`;
+      q<HTMLElement>('[data-ai-marker]').style.right=`calc(${state.aiMeters/50} * (100% - 34px))`;
+      q<HTMLElement>('[data-player-progress]').style.width=`${state.meters/50*100}%`;q<HTMLElement>('[data-ai-progress]').style.width=`${state.aiMeters/50*100}%`;
+      setText('[data-meters]',`${state.meters} / 50m`);setText('[data-ai]',`${state.aiMeters.toFixed(1)}m`);setText('[data-time]',fmt(state.elapsed));setText('[data-best]',best[state.difficulty]?fmt(best[state.difficulty]):'—');setText('[data-limit]',`AI ${(deadline(state.difficulty)/1000).toFixed(2)}초`);
+      game.querySelectorAll<HTMLButtonElement>('[data-difficulty]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.difficulty===state.difficulty));b.disabled=busy();});quit.disabled=!busy();
+      if(state.phase==='countdown'){
+        const countdown=Math.max(1,Math.ceil((state.startAt-now)/1000));if(countdown!==lastCountdown){main.textContent=`READY · ${countdown}`;setText('[data-status]',`${countdown}초 후 시작!`);lastCountdown=countdown;}
+      }else if(state.phase!==lastPhase){
+        if(state.phase==='running'){main.textContent='TAP!  달려요';setText('[data-status]','GO! Enter, Space 또는 TAP 버튼을 빠르게 누르세요.');}
+        else if(state.phase==='won'){main.textContent='다시 달리기 ↻';setText('[data-status]',`🏆 승리! ${fmt(state.resultMs!)}에 50m 완주했습니다.`);}
+        else if(state.phase==='lost'){main.textContent='다시 도전 ↻';setText('[data-status]',`AI 승리 · ${state.meters}m 달렸어요. 한 번 더 도전해 보세요!`);}
+        else{main.textContent='START GAME ▶';setText('[data-status]','AI보다 먼저 50m를 달려 보세요!');}
+      }
+      lastPhase=state.phase;
+    }
+    function update(next:typeof state,now:number){const previous=state.phase;state=next;if(previous!==state.phase&&state.phase==='won'){const updated=keepBest(best,state);if(updated!==best){best=updated;try{localStorage.setItem('tap-run-web-best-v1',JSON.stringify(best));}catch{}}}draw(now);}
+    function loop(now:number){update(tickRace(state,now),now);if(busy())raf=requestAnimationFrame(loop);else raf=0;}
+    function action(){const now=performance.now();if(!busy()){cancelAnimationFrame(raf);lastCountdown=-1;update(startRace(state.difficulty,now),now);main.focus({preventScroll:true});raf=requestAnimationFrame(loop);}else if(state.phase==='running'){update(tapRace(state,now),now);}}
+    main.addEventListener('click',action);
+    quit.addEventListener('click',()=>{cancelAnimationFrame(raf);raf=0;update(idleRace(state.difficulty),performance.now());main.focus({preventScroll:true});});
+    game.querySelectorAll<HTMLButtonElement>('[data-difficulty]').forEach(button=>button.addEventListener('click',()=>{if(!busy()){update(idleRace(button.dataset.difficulty),performance.now());}}));
+    game.addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const target=e.target;if(!(target instanceof HTMLElement))return;if(!busy()&&target!==main)return;if(busy()&&(target===quit||target.closest('a')))return;e.preventDefault();if(!e.repeat)action();});
+    draw();
+  }
+</script>
+<style>
+.arcade{--acid:#d6fb83;--pink:#ffc0c8;isolation:isolate;position:relative;min-width:0;border:1px solid #44556b;border-radius:13px;padding:18px 20px 13px;color:#f9f9fa;background:radial-gradient(ellipse at 95% 0%,#563b754d,transparent 50%),linear-gradient(145deg,#1b263c,#141d31 65%,#1c1a2f);box-shadow:0 15px 44px #070d2070;line-height:1.35;font-family:system-ui,sans-serif;overflow:hidden}.arcade::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 4px,#a0b6df0b 4px 5px);mask-image:linear-gradient(190deg,#000b,transparent)}
+.arcade-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:15px}.arcade-header p{font:700 10px/1.2 ui-monospace,monospace;color:#a9b8cc;letter-spacing:.12em;margin:0 0 7px}.arcade-header h2{font-size:clamp(32px,3.4vw,45px);line-height:.96;letter-spacing:-.09em;font-weight:900;font-style:italic;margin:0;color:#fff;white-space:nowrap}.arcade-header h2 em{font-style:inherit;color:var(--acid)}.arcade-header h2 span{font:700 13px ui-monospace,monospace;margin-left:10px;color:#8fa5c0;letter-spacing:0}.arcade-live{font:650 10px ui-monospace,monospace;letter-spacing:.08em;border:1px solid #726690;border-radius:4px;padding:6px;color:#f3d6ff;white-space:nowrap;background:#46344d8c}
+.arcade-modes{display:flex;gap:5px;align-items:center;margin-bottom:12px}.arcade button{font:700 12px ui-monospace,monospace;color:#d0def0;background:#26364b;border:1px solid #4d5e76;border-radius:5px;padding:8px 10px;min-height:38px;cursor:pointer;white-space:nowrap}.arcade button:disabled{opacity:.45;cursor:not-allowed}.arcade button:focus-visible,.arcade a:focus-visible{outline:2px solid var(--acid);outline-offset:3px}.arcade-modes button{font-size:11px;min-height:34px}.arcade-modes button[aria-pressed="true"]{background:var(--acid);color:#24311f;border-color:var(--acid)}.arcade-modes>span{font:650 11px ui-monospace,monospace;color:#bacce2;margin-left:auto;white-space:nowrap}
+.game-track{border:1px solid #43516b;border-radius:8px;padding:12px 12px 10px;background:#111c2d;overflow:hidden}.track-labels{display:flex;justify-content:space-between;gap:5px;font:700 9px ui-monospace,monospace;letter-spacing:.06em;color:#8ea6c3}.track-labels>span:first-child{color:var(--acid)}.lanes{position:relative;margin:8px 0 13px;padding-left:4px}.lane{position:relative;height:39px;background:repeating-linear-gradient(90deg,#2d3d54 0 1px,transparent 1px 10%);border-top:1px solid #4a5c73;border-bottom:1px dashed #627189;margin:3px 0;overflow:hidden}.lane-progress{position:absolute;right:0;top:0;bottom:0;background:#b6ea701b;border-left:1px solid #abd06a80;pointer-events:none}.lane[data-lane="cpu"] .lane-progress{background:#f6a0c21c;border-color:#ffafca75}.lane-label{position:absolute;left:10px;top:10px;color:#a7b9d0;font:700 11px ui-monospace,monospace;z-index:1}.lane[data-lane="you"] .lane-label{color:var(--acid)}.lane[data-lane="cpu"] .lane-label{color:var(--pink)}.lane-marker{display:grid;place-items:center;position:absolute;top:1px;right:0;height:35px;width:34px;font-size:24px;transform:scaleX(-1);z-index:2;text-shadow:0 0 10px #fff5}.finish-line{position:absolute;top:0;bottom:0;left:0;width:8px;background:repeating-conic-gradient(#edf2f0 0 25%,#26354b 0 50%) 0 0/8px 8px;z-index:3;opacity:.85;pointer-events:none}
+.arcade-hud{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:6px;align-items:center}.arcade-hud span{font:650 9px ui-monospace,monospace;color:#8fa5c0;white-space:nowrap}.arcade-hud strong{display:block;font-size:17px;color:#f5f8ff;margin-top:4px;letter-spacing:-.04em}.arcade-hud>span:first-child strong{color:var(--acid)}.arcade-hud>span:last-child strong{color:var(--pink)}
+.game-status{min-height:36px;margin:11px 0 7px;font-size:12px;font-weight:650;color:#d9e6f5;line-height:1.4;word-break:keep-all}.arcade[data-phase="won"] .game-status{color:var(--acid)}.arcade[data-phase="lost"] .game-status{color:var(--pink)}.game-actions{display:grid;grid-template-columns:1fr 47px;gap:7px}.arcade .game-main{font:800 15px system-ui,sans-serif;letter-spacing:.02em;background:var(--acid);color:#233018;border-color:var(--acid);min-height:51px;box-shadow:0 4px 0 #77964c;touch-action:manipulation;user-select:none}.arcade .game-main:hover{background:#eaffad;color:#1d2c17}.arcade .game-main:active{transform:translateY(2px);box-shadow:0 2px 0 #77964c}.arcade[data-phase="running"] .game-main{background:#ebfdab}.arcade .game-quit{font-size:22px}.arcade-tip{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:10px;color:#cad6e6;margin:13px 0}.arcade-tip kbd{font:650 10px ui-monospace,monospace;color:#f0f3fa;border:1px solid #60728e;border-radius:3px;padding:3px 4px;background:#2a364d}.arcade-tip strong{color:var(--acid);margin-left:5px;font:700 12px ui-monospace,monospace}.arcade-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #48556d;padding-top:9px;font-size:10px;color:#a9bbd1}.arcade-footer a{color:#f0dcff;text-decoration:underline;text-underline-offset:3px;font-weight:700}.arcade noscript p{font-size:12px;color:#ffd4e7}
+@media(max-width:480px){.arcade{padding:15px 13px 12px}.arcade-header h2{font-size:34px}.arcade-header h2 span{font-size:11px;margin-left:6px}.arcade-live{font-size:9px;padding:5px}.arcade-modes button{font-size:10px;padding-inline:7px}.arcade-modes>span{font-size:10px}.arcade-hud strong{font-size:15px}.game-track{padding:10px 9px}.arcade-tip{font-size:10px}.arcade-footer{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.arcade .game-main:active{transform:none}}
+</style>

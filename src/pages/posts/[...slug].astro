@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import BackendLab from "../../components/BackendLab.astro";
 import { getPosts, categories, formatDate } from "../../utils/posts";
 import type { CollectionEntry } from "astro:content";
 export async function getStaticPaths() {
@@ -21,6 +22,7 @@ const {title,description,category,tags,date,repo} = post.data;
     </header>
     {headings.length>0 && <nav class="toc" aria-label="글 목차"><h2>목차</h2><ol>{headings.filter(h=>h.depth===2||h.depth===3).map(h=><li class:list={{nested:h.depth===3}}><a href={"#"+h.slug}>{h.text}</a></li>)}</ol></nav>}
     <div class="prose"><Content/></div>
+    {post.slug === "jinsang-job-recovery" && <div style="margin-top: 32px;"><BackendLab /></div>}
   </article>
 </Layout>
 <script>

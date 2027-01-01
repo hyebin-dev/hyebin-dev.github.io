@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import ProjectCover from "../../components/ProjectCover.astro";
+import TapRunGame from "../../components/TapRunGame.astro";
 import { projects, type Project } from "../../data/content";
 
 export function getStaticPaths() {
@@ -17,7 +18,7 @@ const { project } = Astro.props as { project: Project };
       <p>{project.role}</p>
       <ul class="tags">{project.stack.map(s => <li>{s}</li>)}</ul>
     </header>
-    <div class="detail-art"><ProjectCover id={project.id}/></div>
+    {project.id === "taprun" ? <div class="detail-art"><TapRunGame /></div> : <div class="detail-art"><ProjectCover id={project.id}/></div>}
     <p>{project.summary}</p>
     <nav class="project-actions" aria-label="관련 자료">
       {project.demo && <a href={project.demo.url}>{project.demo.label}</a>}
