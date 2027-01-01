@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { projects } from "../data/content";
 import { getPosts } from "../utils/posts";
 import PostCard from "../components/PostCard.astro";
+import ProjectCover from "../components/ProjectCover.astro";
 const posts = (await getPosts()).slice(0, 4);
 const studyRepos = [
   { name: "Java", repo: "java-coding-test" },
@@ -38,7 +39,10 @@ const studyRepos = [
     </div>
     <div class="project-grid">
       {projects.filter(project => project.id !== "java-practice").map(project => (
-        <article class="project">
+        <article class:list={["project", { featured: project.id === "jinsang-gyumyeong" }]}>
+          <ProjectCover id={project.id} />
+          <div class="project-content">
+          {project.id === "jinsang-gyumyeong" && <p class="feature-label">FEATURED CASE STUDY · 대표 프로젝트</p>}
           <p class="role">{project.role}</p>
           <h3><a href={"/projects/" + project.id}>{project.name.split(" — ")[0]}</a></h3>
           <p class="summary">{project.summary}</p>
@@ -46,6 +50,7 @@ const studyRepos = [
           <div class="project-link">
             <a class="more" href={"/projects/" + project.id + "/"}>상세 보기 →</a>
             {project.demo && <a class="more" href={project.demo.url}>{project.demo.label}</a>}
+          </div>
           </div>
         </article>
       ))}
@@ -88,7 +93,7 @@ const studyRepos = [
   .primary { background: var(--text-main); color: var(--bg); }
   .primary:hover { background: var(--accent); color: var(--bg); }
   .secondary:hover { background: var(--bg-soft); }
-  .focus { background: var(--bg-soft); border: 1px solid var(--border-subtle); padding: 24px; border-radius: 12px; }
+  .focus { background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 6%, var(--bg-soft)), var(--bg-soft) 68%); border: 1px solid var(--border-subtle); padding: 24px; border-radius: 12px; }
   dl { margin: 0; }
   dl div { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
   dl div:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -101,15 +106,28 @@ const studyRepos = [
   .more { font-size: 13px; color: var(--accent); font-weight: 650; }
   .more:hover, h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .project-grid, .study-grid { display: grid; gap: 14px; }
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .project { border: 1px solid var(--border-subtle); padding: 22px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .project { border: 1px solid var(--border-subtle); padding: 12px; border-radius: 15px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .project-content { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 4px 5px 7px; min-width: 0; }
+  .project.featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); padding: 16px; gap: 20px; background: var(--bg-soft); border-color: color-mix(in srgb, var(--accent) 35%, var(--border-subtle)); }
+  .featured .project-content { padding: 8px; }
+  .featured h3 { font-size: clamp(25px, 4vw, 33px); }
+  .feature-label { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .07em; color: var(--accent); }
+  .featured :global(.cover) { min-height: 218px; padding: 20px; }
+  .featured :global(.flow) { gap: 10px; }
+  .featured :global(.node) { padding: 13px 6px; font-size: clamp(9px, 1vw, 12px); }
+  .featured .project-link .more:first-child { padding: 9px 14px; background: var(--accent); color: var(--bg); border-radius: 8px; min-height: 44px; display: inline-flex; align-items: center; }
+  .featured .project-link { align-items: center; }
+  .post-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .post-list :global(.post-card) { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; min-width: 0; transition: border-color 180ms ease, background-color 180ms ease; }
+  .post-list :global(.post-card:hover), .post-list :global(.post-card:focus-within) { background: var(--bg-soft); border-color: var(--accent); }
   .role { font-size: 12px; color: var(--text-muted); margin: 0; }
   h3 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
   .summary { font-size: 14px; line-height: 1.8; color: var(--text-muted); margin: 0; }
   .tags { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
   .tags li { background: var(--bg-soft); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 3px 8px; font-size: 11px; color: var(--text-muted); }
   .project-link { display: flex; flex-wrap: wrap; gap: 14px; margin-top: auto; padding-top: 6px; }
-  .project:first-child { background: var(--bg-soft); }
+
   .study-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
   .study { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 8px; }
   .study:hover { border-color: var(--accent); background: var(--bg-soft); }
@@ -119,5 +137,6 @@ const studyRepos = [
   .post h3 { margin-bottom: 6px; font-size: 18px; }
   .post .tags { margin-top: 9px; }
   @media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 8px; padding-bottom: 32px; } }
-  @media (max-width: 600px) { .project-grid, .study-grid { grid-template-columns: 1fr; } .project { padding: 18px; } .section { padding: 26px 0; } }
+  @media (max-width: 870px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .project.featured { grid-template-columns: 1fr; } .featured :global(.cover) { min-height: 165px; } }
+  @media (max-width: 600px) { .project-grid, .study-grid, .post-list { grid-template-columns: 1fr; } .project { padding: 12px; } .project.featured { padding: 12px; gap: 10px; } .section { padding: 26px 0; } }
 </style>
