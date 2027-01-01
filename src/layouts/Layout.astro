@@ -7,6 +7,7 @@ interface Props {
 }
 const { pageType = "website", title = "hyebin-dev — Portfolio & Blog", description = "Java와 Spring을 중심으로 개발 경험과 학습 과정을 기록하는 기술 블로그입니다." } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const browsePage = ["/", "/projects"].includes(currentPath);
 const motionPage = ["/", "/projects", "/about"].includes(currentPath) ? "portfolio" : undefined;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 const navigation = [
@@ -26,7 +27,7 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="hyebin-dev RSS" href="/rss.xml" />
-    <script is:inline>try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light"; } catch { document.documentElement.dataset.theme = "light"; }</script>
+    <script is:inline>try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch { document.documentElement.dataset.theme = "dark"; }</script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
@@ -35,7 +36,7 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
   </head>
-  <body data-motion-page={motionPage}>
+  <body data-motion-page={motionPage} data-browse={browsePage ? "true" : undefined}>
     <a class="skip-link" href="#main-content">본문 바로가기</a>
     <header class="site-header">
       <div class="nav-inner">
@@ -47,7 +48,7 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
           {navigation.map(({ href, label }) => (
             <a href={href} aria-current={isActive(href) ? (currentPath === href ? "page" : "location") : undefined}>{label}</a>
           ))}
-        <button class="theme-toggle" type="button" aria-label="다크 모드 전환" aria-pressed="false">◐</button>
+        <button class="theme-toggle" type="button" aria-label="화면 테마 전환" aria-pressed="false">◐</button>
         </nav>
       </div>
     </header>
@@ -61,7 +62,7 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
   <script>
       const toggle = document.querySelector<HTMLButtonElement>(".theme-toggle");
       const root = document.documentElement;
-      function sync(){const dark=root.dataset.theme==="dark";toggle?.setAttribute("aria-pressed",String(dark)); if(toggle)toggle.textContent=dark?"☀":"☾";}
+      function sync(){const dark=root.dataset.theme==="dark";toggle?.setAttribute("aria-pressed",String(dark)); if(toggle){toggle.textContent=dark?"☀":"☾";toggle.setAttribute("aria-label",dark?"밝은 테마로 전환":"어두운 테마로 전환");}}
       sync();
       toggle?.addEventListener("click",()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("theme",root.dataset.theme);}catch{}sync();});
 

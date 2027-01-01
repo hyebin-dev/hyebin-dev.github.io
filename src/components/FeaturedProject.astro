@@ -1,0 +1,41 @@
+---
+import type { Project } from "../data/content";
+import ProjectCover from "./ProjectCover.astro";
+interface Props { project:Project; intro?:boolean }
+const {project,intro=false}=Astro.props;
+---
+<section class="billboard" aria-labelledby="feature-title">
+  <div class="billboard-art"><ProjectCover id={project.id}/></div>
+  <div class="billboard-shade"></div>
+  <div class="billboard-copy">
+    <p class="billboard-kicker"><span class="brand-mark">H</span> {intro?"김혜빈 · BACKEND DEVELOPER":"FEATURED CASE STUDY"}</p>
+    <p class="billboard-label">대표 프로젝트 <span>·</span> {project.period}</p>
+    {intro?<h1 id="feature-title">{project.name.split(" — ")[0]}</h1>:<h2 id="feature-title">{project.name.split(" — ")[0]}</h2>}
+    <p class="billboard-subtitle">AI 음성 대화 분석 및 대응 지원</p>
+    <p class="billboard-summary">{project.summary}</p>
+    <ul class="billboard-stack" aria-label="대표 기술">{project.stack.slice(0,5).map(item=><li>{item}</li>)}</ul>
+    <div class="billboard-actions">
+      <a class="billboard-primary" href={"/projects/"+project.id+"/"}><span aria-hidden="true">▶</span> 프로젝트 상세</a>
+      <a class="billboard-secondary" href={project.postUrl}><span aria-hidden="true">＋</span> 개발 기록</a>
+      {project.demo&&<a class="billboard-evidence" href={project.demo.url}>{project.demo.label}</a>}
+    </div>
+  </div>
+</section>
+<style>
+.billboard{position:relative;isolation:isolate;min-height:clamp(480px,45vw,620px);margin-top:-1px;display:flex;align-items:center;background:#0a101a;overflow:hidden;color:#fff;padding:clamp(28px,5vw,76px) var(--page-pad)}
+.billboard-art{position:absolute;inset:0 0 0 26%;z-index:-2}
+.billboard-art :global(.cover){height:100%;width:100%;aspect-ratio:auto;border-radius:0}
+.billboard-art :global(.cast){inset:2% 4% 12% 17%}
+.billboard-art :global(figcaption){bottom:20px;right:var(--page-pad)}
+.billboard-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#090e17 0%,#090e17f7 27%,#090e17cd 39%,#090e1725 66%,transparent 90%),linear-gradient(0deg,#101319 0%,transparent 20%)}
+.billboard-copy{max-width:620px;width:50%;position:relative;padding-bottom:22px}
+.billboard-kicker,.billboard-label{margin:0 0 15px;font-size:12px;font-weight:800;letter-spacing:.13em;color:#d0d6df}.brand-mark{display:inline-grid;place-items:center;width:29px;height:29px;margin-right:7px;background:#f0bc7f;color:#14151a;font-size:18px;letter-spacing:-.1em;border-radius:5px}
+.billboard-label{letter-spacing:.045em;color:#f0bc7f}.billboard-label span{margin:0 5px;color:#aebacc}
+.billboard :is(h1,h2){font-size:clamp(45px,6.4vw,94px);line-height:1.06;letter-spacing:-.08em;margin:0 0 12px}.billboard-subtitle{margin:0 0 14px;color:#f4f6fa;font-weight:700;font-size:clamp(17px,2vw,25px)}
+.billboard-summary{color:#d3dce7;font-size:16px;line-height:1.75;word-break:keep-all;margin:0}
+.billboard-stack{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:17px 0;padding:0;color:#e0e6eb;font-size:12px}.billboard-stack li:not(:last-child)::after{content:"·";color:#8491a5;margin-left:8px}
+.billboard-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:22px}.billboard-actions a{min-height:46px;padding:10px 16px;display:inline-flex;align-items:center;gap:8px;border-radius:5px;font-weight:750;font-size:14px}
+.billboard-primary{background:#fff;color:#121417}.billboard-secondary{background:#526074b8;color:white}.billboard-actions .billboard-evidence{font-size:12px;padding:6px 5px;color:#d6e2ef;text-decoration:underline;text-underline-offset:4px}.billboard-primary:hover{background:#dbe4ec}.billboard-secondary:hover{background:#68788d}
+@media(max-width:800px){.billboard{min-height:630px;align-items:flex-end}.billboard-art{inset:0 0 28%;}.billboard-art :global(.cast){inset:0 4% 0}.billboard-shade{background:linear-gradient(0deg,#101319,#090e17 15%,#090e17eb 44%,#090e1759 68%,transparent 100%)}.billboard-copy{width:100%;max-width:620px;padding-bottom:0}.billboard :is(h1,h2){font-size:48px}.billboard-art :global(figcaption){bottom:auto;top:10px;right:14px}.billboard-summary{font-size:14px}}
+@media(max-width:420px){.billboard{min-height:590px}.billboard-art{inset:0 0 34%}.billboard-kicker,.billboard-label{margin-bottom:9px}.billboard-stack{margin:14px 0}.billboard-actions{margin-top:14px}.billboard-actions a{font-size:13px;padding:10px 12px}}
+</style>

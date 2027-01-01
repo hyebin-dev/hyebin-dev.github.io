@@ -135,3 +135,20 @@
   [data-motion-page] .project, [data-motion-page] .project-card, [data-motion-page] .principle,
   [data-motion-page] .hero .actions a span, [data-motion-page] .study span { transform: none !important; }
 }
+
+/* Cinematic portfolio catalogue — original hyebin-dev identity. */
+:root{--page-pad:clamp(18px,4.35vw,72px);--bg:#faf9f6;--bg-soft:#eeede9;--bg-raised:#e4e1db;--text-main:#1c252c;--text-muted:#505b64;--accent:#80512f;--accent-blue:#80512f;--border-subtle:#d9d4ca;--max-width:1140px;--shadow-soft:none}
+:root[data-theme="dark"]{--bg:#101319;--bg-soft:#1b212b;--bg-raised:#272f3b;--text-main:#f4f6f9;--text-muted:#b4becb;--accent:#f0bc7f;--accent-blue:#f0bc7f;--border-subtle:#35404f;--shadow-soft:none}
+.site-header{background:var(--bg);border-bottom:1px solid color-mix(in srgb,var(--border-subtle) 65%,transparent)}
+.nav-inner,.footer-inner{max-width:1600px;padding:15px var(--page-pad)}
+.nav-inner{justify-content:flex-start;gap:36px}
+.logo{font-size:19px;font-weight:800;letter-spacing:-.045em}.logo-mark{background:var(--accent);color:#171b20;box-shadow:none;border-radius:5px;width:33px;height:33px;font-size:22px}
+.nav-links{gap:6px;flex:1;flex-wrap:wrap}.nav-links a{padding:8px 10px;border-radius:4px;font-size:14px}.nav-links a[aria-current]{color:var(--text-main);background:none;position:relative}.nav-links a[aria-current]::after{content:"";position:absolute;left:10px;right:10px;height:2px;bottom:4px;background:var(--accent)}
+.theme-toggle{margin-left:auto;background:transparent;border:1px solid var(--border-subtle);border-radius:5px;min-height:38px}
+.site-main{padding:44px var(--page-pad) 68px;max-width:1140px}
+body[data-browse="true"] .site-main{max-width:none;padding:0;overflow:hidden}
+.site-footer{background:var(--bg-soft)}
+.eyebrow{font-size:11px!important;letter-spacing:.12em;color:var(--accent)!important}
+.page-heading{border-bottom:1px solid var(--border-subtle);padding-bottom:20px;margin-bottom:28px}.page-heading h1{font-size:clamp(30px,4vw,48px);line-height:1.24}.page-heading p{font-size:16px}.prose{line-height:1.95;font-size:16px}.prose h2{margin-top:42px}.prose pre{border:1px solid #35404f}.tags li{border:none;background:var(--bg-soft);border-radius:4px}
+.post-card h3 a:hover{color:var(--accent)}.post-card .post-meta{font-size:12px}.post-card .tags li{color:var(--text-muted)}
+@media(max-width:700px){.nav-inner{flex-direction:column;align-items:flex-start;gap:8px;padding:10px var(--page-pad)}.nav-links{width:100%;gap:1px}.nav-links a{font-size:12px;padding:8px 7px}.nav-links a[aria-current]::after{left:7px;right:7px}.theme-toggle{min-width:32px;min-height:33px;padding:3px 7px}.site-main{padding:30px var(--page-pad) 48px}}

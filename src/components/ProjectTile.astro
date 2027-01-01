@@ -1,0 +1,30 @@
+---
+import type { Project } from "../data/content";
+import ProjectCover from "./ProjectCover.astro";
+interface Props { project:Project }
+const {project}=Astro.props;
+---
+<article class="project-tile" id={project.id}>
+  <a class="tile-image" href={"/projects/"+project.id+"/"} aria-label={project.name+" 상세 보기"}>
+    <ProjectCover id={project.id}/>
+    <span class="tile-arrow" aria-hidden="true">↗</span>
+  </a>
+  <div class="tile-copy">
+    <p class="tile-meta">{project.period} <span>·</span> {project.role}</p>
+    <h3><a href={"/projects/"+project.id+"/"}>{project.name.split(" — ")[0]}</a></h3>
+    <p>{project.summary}</p>
+    <ul class="tile-tags" aria-label="사용 기술">{project.stack.slice(0,4).map(item=><li>{item}</li>)}</ul>
+    <div class="tile-links"><a href={"/projects/"+project.id+"/"}>상세 보기 →</a>{project.demo&&<a href={project.demo.url}>{project.demo.label}</a>}<a href={project.repoUrl}>GitHub ↗</a><a href={project.postUrl}>개발 글 →</a></div>
+  </div>
+</article>
+<style>
+.project-tile{min-width:0;scroll-snap-align:start;display:flex;flex-direction:column}
+.tile-image{position:relative;display:block;overflow:hidden;border-radius:7px;outline-offset:4px}
+.tile-image :global(.cover){transition:transform 220ms ease;transform-origin:center}
+.tile-arrow{position:absolute;bottom:12px;left:12px;width:35px;height:35px;display:grid;place-items:center;background:#fafafa;color:#191919;border-radius:50%;font-weight:700;opacity:0;transition:opacity 150ms}
+@media(hover:hover){.tile-image:hover :global(.cover){transform:scale(1.035)}.tile-image:hover .tile-arrow{opacity:1}}.tile-image:focus-visible .tile-arrow{opacity:1}
+.tile-copy{padding:13px 2px 0;flex:1;display:flex;flex-direction:column;gap:8px}.tile-copy p{margin:0;font-size:14px;color:var(--text-muted);line-height:1.7}
+.tile-copy .tile-meta{font-size:11px;font-weight:650;line-height:1.5}.tile-meta span{opacity:.5}.tile-copy h3{margin:0;font-size:clamp(18px,2vw,23px);letter-spacing:-.03em;line-height:1.3}
+.tile-tags{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0}.tile-tags li{font-size:11px;background:var(--bg-soft);padding:3px 8px;border-radius:3px;color:var(--text-muted)}
+.tile-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:auto;padding-top:5px}.tile-links a{color:var(--accent);font-size:12px;font-weight:650;min-height:32px;display:inline-flex;align-items:center}.tile-links a:hover{text-decoration:underline}
+</style>
