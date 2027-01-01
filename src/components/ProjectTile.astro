@@ -27,4 +27,5 @@ const {project}=Astro.props;
 .tile-copy .tile-meta{font-size:11px;font-weight:650;line-height:1.5}.tile-meta span{opacity:.5}.tile-copy h3{margin:0;font-size:clamp(18px,2vw,23px);letter-spacing:-.03em;line-height:1.3}
 .tile-tags{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0}.tile-tags li{font-size:11px;background:var(--bg-soft);padding:3px 8px;border-radius:3px;color:var(--text-muted)}
 .tile-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:auto;padding-top:5px}.tile-links a{color:var(--accent);font-size:12px;font-weight:650;min-height:32px;display:inline-flex;align-items:center}.tile-links a:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.tile-image :global(.cover),.tile-arrow{transition:none!important;transform:none!important}}
 </style>

@@ -4,18 +4,30 @@ import { projects } from "../data/content";
 import { getPosts } from "../utils/posts";
 import PostCard from "../components/PostCard.astro";
 import ProjectTile from "../components/ProjectTile.astro";
-import FeaturedProject from "../components/FeaturedProject.astro";
 const posts=(await getPosts()).slice(0,4);
-const feature=projects[0];
 const studyRepos=[{name:"Java",repo:"java-coding-test",initial:"J",note:"객체지향 · 알고리즘"},{name:"SQL",repo:"sql-coding-test",initial:"S",note:"쿼리 · 데이터베이스"},{name:"Python",repo:"python-coding-test",initial:"P",note:"자료구조 · 문제 해결"}];
 ---
 <Layout title="hyebin-dev — 개발 기록과 포트폴리오">
-  <FeaturedProject project={feature} intro={true}/>
+  <section class="intro" aria-labelledby="intro-title">
+    <div class="intro-inner">
+      <div class="intro-copy">
+        <p class="intro-kicker"><span aria-hidden="true"></span> PERSONAL PORTFOLIO <span class="intro-date">/ 2027</span></p>
+        <h1 id="intro-title">김혜빈<span>Backend Developer</span></h1>
+        <p class="intro-headline">실패를 고려해, 신뢰할 수 있는 서버를 설계합니다.</p>
+        <p class="intro-desc">Java · Spring Boot · MySQL을 중심으로 데이터의 일관성과 안정적인 요청 처리, 실시간 서비스의 서버 판정을 고민합니다.</p>
+        <div class="intro-actions"><a class="intro-primary" href="#projects-title">프로젝트 둘러보기 <span aria-hidden="true">↓</span></a><a class="intro-secondary" href="https://github.com/hyebin-dev">GitHub <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <aside class="intro-focus" aria-label="주요 개발 관심사">
+        <p class="focus-label">ENGINEERING FOCUS</p>
+        <ul><li><span>01</span><div><strong>Data integrity</strong><small>중복 요청 · 데이터 정합성</small></div></li><li><span>02</span><div><strong>Async & recovery</strong><small>비동기 작업 · 실패 복구</small></div></li><li><span>03</span><div><strong>Real-time systems</strong><small>실시간 통신 · 서버 판정</small></div></li></ul>
+      </aside>
+    </div>
+  </section>
   <div class="browse">
     <section class="browse-section" aria-labelledby="projects-title">
       <div class="row-header"><div><p class="eyebrow">01 / PORTFOLIO</p><h2 id="projects-title">Featured Projects</h2></div><a href="/projects/">전체 프로젝트 <span>→</span></a></div>
       <div class="browse-row" tabindex="0" role="region" aria-label="대표 프로젝트 목록">
-        {projects.slice(1).filter(p=>p.id!=="java-practice").map(project=><ProjectTile project={project}/>)}
+        {projects.filter(p=>p.id!=="java-practice").map(project=><ProjectTile project={project}/>)}
       </div>
     </section>
     <section class="browse-section" aria-labelledby="posts-title">
@@ -31,13 +43,21 @@ const studyRepos=[{name:"Java",repo:"java-coding-test",initial:"J",note:"객체�
   </div>
 </Layout>
 <style>
+.intro{position:relative;isolation:isolate;border-bottom:1px solid var(--border-subtle);background:radial-gradient(ellipse at 86% 24%,color-mix(in srgb,#345f73 16%,transparent),transparent 58%),linear-gradient(125deg,var(--bg),color-mix(in srgb,var(--bg) 88%,var(--bg-soft)) 100%)}
+.intro-inner{max-width:1600px;padding:clamp(42px,5.2vw,77px) var(--page-pad) clamp(39px,4.5vw,62px);margin:auto;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.8fr);gap:clamp(40px,10vw,150px);align-items:center}
+.intro-kicker{margin:0 0 24px;display:flex;gap:9px;align-items:center;font-size:11px;line-height:1.2;letter-spacing:.18em;color:var(--accent);font-weight:750}.intro-kicker>span:first-child{width:6px;height:6px;background:var(--accent);border-radius:50%}.intro-kicker .intro-date{color:var(--text-muted);letter-spacing:.11em;font-weight:500}
+.intro h1{font-size:clamp(30px,4.2vw,57px);line-height:1.13;font-weight:780;letter-spacing:-.07em;margin:0 0 23px;word-break:keep-all}.intro h1 span{display:block;font-size:clamp(17px,2.25vw,29px);font-weight:480;color:var(--text-muted);letter-spacing:-.025em;margin-top:8px}.intro-headline{font-weight:700;font-size:clamp(17px,2vw,23px);line-height:1.6;letter-spacing:-.045em;margin:0 0 7px;word-break:keep-all}.intro-desc{font-size:15px;line-height:1.8;max-width:570px;color:var(--text-muted);margin:0;word-break:keep-all}.intro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}.intro-actions a{display:inline-flex;gap:18px;align-items:center;min-height:44px;padding:10px 15px;border:1px solid var(--border-subtle);border-radius:5px;font-size:13px;font-weight:750}.intro-actions .intro-primary{background:var(--text-main);color:var(--bg);border-color:var(--text-main)}.intro-secondary{color:var(--text-main)}.intro-actions a:hover{outline:1px solid var(--accent);outline-offset:2px}.intro-actions a span{font-size:15px}
+.intro-focus{max-width:390px;padding:12px 0 0}.focus-label{font-size:10px;letter-spacing:.2em;font-weight:750;color:var(--accent);margin:0 0 14px}.intro-focus ul{list-style:none;padding:0;margin:0;border-top:1px solid var(--border-subtle)}.intro-focus li{display:flex;gap:19px;align-items:center;border-bottom:1px solid var(--border-subtle);padding:17px 0}.intro-focus li>span{font:600 11px ui-monospace,monospace;color:var(--accent)}.intro-focus strong{display:block;font-size:16px;font-weight:650;letter-spacing:-.025em}.intro-focus small{display:block;font-size:12px;color:var(--text-muted);margin-top:4px}
+@media(max-width:900px){.intro-inner{grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr);gap:35px}.browse-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.intro-inner{display:block;padding-top:38px;padding-bottom:38px}.intro-kicker{margin-bottom:19px}.intro h1{font-size:39px;margin-bottom:18px}.intro h1 span{font-size:20px}.intro-focus{display:none}.intro-actions{margin-top:21px}}
+
 .browse{max-width:1600px;padding:0 var(--page-pad);margin:0 auto}.browse-section{padding:30px 0 36px}.row-header{display:flex;justify-content:space-between;gap:14px;align-items:end;margin-bottom:18px}.row-header .eyebrow{margin:0 0 3px}.row-header h2,.about-strip h2{margin:0;font-size:clamp(24px,3vw,33px);letter-spacing:-.045em;line-height:1.25}.row-header>a{color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}.row-header>a:hover{text-decoration:underline}.row-header>a span{margin-left:6px}
-.browse-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;scroll-snap-type:x proximity}.notes-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.browse-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;scroll-snap-type:x proximity}.notes-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .notes-grid :global(.post-card){background:var(--bg-soft);border:0;border-radius:6px;padding:18px;display:flex;flex-direction:column;min-width:0;border-top:2px solid var(--border-subtle)}
 .notes-grid :global(.post-card:hover){border-top-color:var(--accent)}.notes-grid :global(h3){font-size:17px}.notes-grid :global(.tags){margin-top:auto}
 .section-summary{margin:0 0 14px;color:var(--text-muted)}.study-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.study{display:grid;grid-template-columns:50px 1fr auto;gap:14px;align-items:center;padding:16px;background:var(--bg-soft);border-radius:6px;color:var(--text-main)}.study-icon{display:grid;place-items:center;width:50px;height:50px;background:#8c482a;border-radius:5px;font-size:27px;font-weight:750;color:white}.study:nth-child(2) .study-icon{background:#126a66}.study:nth-child(3) .study-icon{background:#3c5794}.study strong{font-size:19px}.study small{display:block;font-size:12px;color:var(--text-muted)}.study:hover{background:var(--bg-raised)}
 .about-strip{margin:16px 0 50px;padding:24px 0;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;gap:30px;align-items:center}.about-strip p{color:var(--text-muted);max-width:760px;margin:10px 0}.about-actions{display:flex;flex-wrap:wrap;gap:10px;min-width:210px}.about-actions a{padding:8px 12px;background:var(--bg-soft);border-radius:4px;color:var(--accent);font-size:13px;min-height:40px;display:inline-flex;align-items:center}
-@media(max-width:1000px){.notes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.browse-row{grid-template-columns:repeat(2,minmax(0,1fr))}.notes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:750px){.browse-row{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(248px,80vw);overflow-x:auto;padding:5px 4px 12px;margin-inline:-4px;gap:14px}.browse-section{padding:23px 0}.study-row{grid-template-columns:1fr}.about-strip{display:block}.about-actions{margin-top:12px}.row-header>a{font-size:12px}}
 @media(max-width:480px){.notes-grid{grid-template-columns:1fr}}
 </style>
