@@ -1,0 +1,69 @@
+<aside class="lab" data-backend-lab aria-labelledby="lab-title">
+  <header class="lab-header"><div><p>INTERACTIVE / 01</p><h2 id="lab-title">Backend Playground</h2></div><span class="lab-badge">SIMULATION</span></header>
+  <div class="lab-tabs" role="group" aria-label="체험 주제"><button type="button" data-mode="idem" aria-pressed="true">01 멱등성</button><button type="button" data-mode="job" aria-pressed="false">02 작업 복구</button><button type="button" data-action="reset" class="lab-reset" aria-label="시뮬레이션 초기화">↺ 초기화</button></div>
+  <div class="lab-content">
+    <p class="lab-brief" data-brief>같은 요청이 두 번 도착하면 DB에 두 번 저장될까요?</p>
+    <div class="lab-trace" data-trace>
+      <div class="rail" aria-hidden="true"><span class="packet" data-packet></span></div>
+      <div class="trace-node"><span class="trace-icon">⌁</span><span class="node-label" data-node-label="0">CLIENT</span><code data-node="0">KEY-01</code></div>
+      <div class="trace-node"><span class="trace-icon">↯</span><span class="node-label" data-node-label="1">API</span><code data-node="1">READY</code></div>
+      <div class="trace-node"><span class="trace-icon">▤</span><span class="node-label" data-node-label="2">DATABASE</span><code data-node="2">ROWS 0</code></div>
+    </div>
+    <div class="lab-counters"><div><span data-label="0">요청 수</span><strong data-field="0">0</strong></div><div><span data-label="1">저장 건수</span><strong data-field="1">0</strong></div><div><span data-label="2">접수증</span><strong data-field="2">—</strong></div></div>
+    <div class="lab-actions" data-panel="idem"><button type="button" class="lab-primary" data-action="send">같은 요청 보내기 <span aria-hidden="true">↗</span></button><button type="button" data-action="new">새 키로 전송</button></div>
+    <div class="lab-actions" data-panel="job" hidden><button type="button" class="lab-primary" data-primary-job data-action="accept">작업 접수 <span aria-hidden="true">↗</span></button><button type="button" data-action="interrupt" disabled>실행 중단</button></div>
+    <p class="lab-event" role="status" aria-live="polite" aria-atomic="true"><span aria-hidden="true">&gt;_</span><span data-message>같은 요청을 두 번 보내 보세요. 저장 건수가 달라지는지 확인할 수 있어요.</span></p>
+  </div>
+  <footer class="lab-footer"><span>브라우저 모의 실험 · 실제 서버 요청 없음</span><a href="/posts/jinsang-job-recovery/">실제 구현 보기 ↗</a></footer>
+  <noscript><p class="lab-nojs">체험 기능에는 JavaScript가 필요합니다. 실제 구현 링크에서 기술 설명을 읽을 수 있습니다.</p></noscript>
+</aside>
+<script>
+  import { makeLab, stepLab, viewLab } from '../utils/backendLab.mjs';
+  const lab = document.querySelector<HTMLElement>('[data-backend-lab]');
+  if (lab) {
+    let state = makeLab();
+    const q = <T extends HTMLElement>(selector: string) => lab.querySelector<T>(selector)!;
+    const primaryJob = q<HTMLButtonElement>('[data-primary-job]');
+    const jobNames: Record<string,string> = {accept:'작업 접수',run:'워커 실행',complete:'결과 저장',recover:'상태 복구'};
+    let animation: Animation | undefined;
+    function render() {
+      const data = viewLab(state); const job = state.mode === 'job';
+      lab.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.mode === state.mode)));
+      q<HTMLElement>('[data-panel="idem"]').hidden = job; q<HTMLElement>('[data-panel="job"]').hidden = !job;
+      q<HTMLElement>('[data-brief]').textContent = job ? '실행 도중 서버가 중단되면 결과는 어떻게 복구될까요?' : '같은 요청이 두 번 도착하면 DB에 두 번 저장될까요?';
+      for (let i=0;i<3;i++) {
+        q<HTMLElement>(`[data-node="${i}"]`).textContent = data.nodes[i];
+        q<HTMLElement>(`[data-node-label="${i}"]`).textContent = (job ? ['RECEIPT','WORKER','DATABASE'] : ['CLIENT','API','DATABASE'])[i];
+        q<HTMLElement>(`[data-field="${i}"]`).textContent=data.fields[i]; q<HTMLElement>(`[data-label="${i}"]`).textContent=data.labels[i];
+      }
+      const next = data.enabled.find(x => x !== 'interrupt') || 'accept';
+      if (job) { primaryJob.dataset.action=next; primaryJob.textContent=jobNames[next] || '작업 접수'; }
+      q<HTMLButtonElement>('[data-action="interrupt"]').disabled = !data.enabled.includes('interrupt');
+      q<HTMLElement>('[data-message]').textContent=state.message;
+      q<HTMLElement>('[data-trace]').dataset.event=state.event;
+      const packet=q<HTMLElement>('[data-packet]'); animation?.cancel();
+      if (state.event !== 'idle' && !matchMedia('(prefers-reduced-motion: reduce)').matches && typeof packet.animate === 'function') {
+        const finish = ['reuse','running','interrupt','recover','queued'].includes(state.event) ? '50%' : '100%';
+        animation=packet.animate([{left:'0%',opacity:0},{opacity:1,offset:.12},{left:finish,opacity:1}],{duration:530,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+      }
+    }
+    lab.addEventListener('click', e => {
+      if (!(e.target instanceof Element)) return;
+      const button=e.target.closest<HTMLButtonElement>('button[data-action],button[data-mode]');
+      if (!button || button.disabled) return;
+      const action=button.dataset.action || `mode-${button.dataset.mode}`;
+      const next=stepLab(state,action); if(next!==state){state=next;render();}
+    });
+    render();
+  }
+</script>
+<style>
+.lab{position:relative;min-width:0;border:1px solid #344957;border-radius:13px;background:linear-gradient(135deg,#182832,#12202a 55%,#111b26);color:#edf9f8;box-shadow:0 12px 40px #07121b42;overflow:hidden;padding:18px 20px 13px;isolation:isolate;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic',sans-serif;line-height:1.35}
+.lab::before{position:absolute;content:"";inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#9cc7bd23 0.6px,transparent .7px);background-size:18px 18px;mask-image:linear-gradient(210deg,#000a,transparent 65%)}
+.lab-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.lab-header p{font-size:9px;letter-spacing:.18em;font-weight:750;color:#99c5bc;margin:0 0 5px}.lab-header h2{font-size:23px;line-height:1.2;letter-spacing:-.05em;margin:0;color:#f5fafb;font-weight:750}.lab-badge{font:700 10px ui-monospace,monospace;letter-spacing:.09em;color:#baf0d9;white-space:nowrap;border:1px solid #42675f;border-radius:4px;padding:6px 8px;background:#213e3d}.lab-badge::before{content:'◌';margin-right:5px}
+.lab-tabs{display:flex;align-items:center;gap:6px;padding-bottom:10px;border-bottom:1px solid #354753}.lab button{font:inherit;border:1px solid #48616f;border-radius:5px;background:#233743;color:#e2f3f4;cursor:pointer;min-height:42px;padding:8px 11px;font-size:12px;font-weight:650;line-height:1.2}.lab button:hover:not(:disabled){border-color:#b1e9d9;background:#304c55}.lab button:disabled{opacity:.48;cursor:not-allowed}.lab button:focus-visible,.lab a:focus-visible{outline:2px solid #a8ecd9;outline-offset:3px}.lab-tabs button{min-height:35px;background:transparent;color:#b4c5cf;border-color:transparent;white-space:nowrap;padding:6px 9px}.lab-tabs button[aria-pressed="true"]{background:#2b474b;border-color:#456965;color:#d1ffec}.lab-tabs .lab-reset{margin-left:auto;color:#bccbd1;padding-inline:8px}
+.lab-brief{margin:13px 0 11px;color:#d2e3e5;font-size:13px;font-weight:600;word-break:keep-all}.lab-trace{isolation:isolate;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:start;padding:9px 0 8px}.rail{position:absolute;height:2px;left:16.6%;right:16.6%;top:25px;background:#45626a;z-index:-1}.packet{position:absolute;border-radius:50%;width:8px;height:8px;background:#b2f7d6;box-shadow:0 0 10px #aaffd6;top:-3px;left:0;opacity:0;translate:-50% 0}.trace-node{text-align:center;min-width:0}.trace-icon{width:28px;height:28px;display:grid;place-items:center;margin:0 auto 6px;border-radius:7px;border:1px solid #527a7a;background:#213a43;color:#b7e9cf;font:700 18px ui-monospace,monospace}.node-label{font:700 9px ui-monospace,monospace;color:#9bb5bf;display:block;letter-spacing:.075em}.trace-node code{font:650 10px ui-monospace,monospace;color:#d5f6e7;display:block;margin-top:4px;word-break:normal}.lab-trace[data-event="interrupt"] .trace-node:nth-last-child(2) .trace-icon{background:#4b3035;border-color:#9b6663;color:#ffc3b8}.lab-trace[data-event="reuse"] .trace-node:nth-last-child(2) .trace-icon{background:#24545b;border-color:#79c8b9}.lab-trace[data-event="write"] .trace-node:last-child .trace-icon,.lab-trace[data-event="done"] .trace-node:last-child .trace-icon{background:#2c5949;border-color:#9de0b9}.lab-counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #334b55;border-bottom:1px solid #334b55;margin:8px 0 13px;padding:10px 0}.lab-counters>div{padding:0 10px;min-width:0}.lab-counters>div:first-child{padding-left:2px}.lab-counters>div+div{border-left:1px solid #334b55}.lab-counters span{display:block;color:#a6bec6;font-size:10px;margin-bottom:3px}.lab-counters strong{display:block;color:#f4fcf6;font:700 21px/1.2 ui-monospace,monospace;letter-spacing:-.04em;white-space:nowrap}
+.lab-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}.lab-actions[hidden]{display:none}.lab-actions .lab-primary{background:#abe3ce;border-color:#abe3ce;color:#102c2a;display:flex;justify-content:space-between;align-items:center;text-align:left}.lab-actions .lab-primary:hover{background:#c1f1de;border-color:#c1f1de}.lab-event{display:flex;gap:8px;align-items:flex-start;min-height:38px;margin:11px 0 5px;color:#b5cfca;font-size:11px;line-height:1.6;overflow-wrap:anywhere}.lab-event>span:first-child{color:#9fe6c4;font-family:ui-monospace,monospace;font-weight:800}.lab-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #354753;padding-top:8px;font-size:10px;color:#a8bdc2;flex-wrap:wrap}.lab-footer a{color:#c0f2dc;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.lab-nojs{font-size:12px;color:#e7c18f}
+@media(max-width:480px){.lab{padding:15px 13px 12px}.lab-header h2{font-size:20px}.lab-badge{font-size:9px;letter-spacing:0;padding:5px}.lab-tabs{gap:2px}.lab-tabs button{font-size:11px;padding:6px 7px}.lab-counters strong{font-size:19px}.lab-actions button{padding:8px 7px;font-size:11px}.trace-node code{font-size:9px}.lab-footer{gap:7px}}
+@media(prefers-reduced-motion:reduce){.packet{display:none}}
+</style>
