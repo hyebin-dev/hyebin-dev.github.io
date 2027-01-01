@@ -7,6 +7,7 @@ interface Props {
 }
 const { pageType = "website", title = "hyebin-dev — Portfolio & Blog", description = "Java와 Spring을 중심으로 개발 경험과 학습 과정을 기록하는 기술 블로그입니다." } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const motionPage = ["/", "/projects", "/about"].includes(currentPath) ? "portfolio" : undefined;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
 const navigation = [
   { href: "/", label: "Home" },
@@ -34,7 +35,7 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
   </head>
-  <body>
+  <body data-motion-page={motionPage}>
     <a class="skip-link" href="#main-content">본문 바로가기</a>
     <header class="site-header">
       <div class="nav-inner">
@@ -63,6 +64,22 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
       function sync(){const dark=root.dataset.theme==="dark";toggle?.setAttribute("aria-pressed",String(dark)); if(toggle)toggle.textContent=dark?"☀":"☾";}
       sync();
       toggle?.addEventListener("click",()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("theme",root.dataset.theme);}catch{}sync();});
+
+      // Progressive enhancement: no initial hidden state, no effect without JS.
+      if (document.body.hasAttribute("data-motion-page") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const first = document.querySelectorAll(".hero > div, .hero > .focus, .about-hero, .page-header");
+        first.forEach((node) => node.classList.add("motion-enter"));
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add("motion-enter");
+              observer.unobserve(entry.target);
+            }
+          }, { threshold: 0.07 });
+          document.querySelectorAll(".section-header, .project-grid > .project, .study-grid > .study, .post-list > *, .projects-grid > .project-card, .principles > .principle, .cases > .case").forEach((node) => observer.observe(node));
+        }
+      }
     </script>
   </body>
 </html>
