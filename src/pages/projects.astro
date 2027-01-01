@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import ProjectCover from "../components/ProjectCover.astro";
 
 import { projects } from "../data/content";
 ---
@@ -14,8 +15,11 @@ import { projects } from "../data/content";
 
   <section class="projects-grid">
     {projects.map((project) => (
-      <article class="project-card" id={project.id}>
+      <article class:list={["project-card", { featured: project.id === "jinsang-gyumyeong" }]} id={project.id}>
+        <ProjectCover id={project.id} />
+        <div class="project-content">
         <header class="project-header">
+          {project.id === "jinsang-gyumyeong" && <p class="feature-label">FEATURED CASE STUDY · 대표 프로젝트</p>}
           <p class="project-role">{project.role}</p>
           <h2><a href={"/projects/"+project.id}>{project.name}</a></h2>
           <p class="project-period">{project.period}</p>
@@ -42,6 +46,7 @@ import { projects } from "../data/content";
           </a>
           <a href={project.postUrl}>개발 글 →</a>
           {project.demo && <a href={project.demo.url}>{project.demo.label}</a>}
+        </div>
         </div>
       </article>
     ))}
@@ -75,13 +80,21 @@ import { projects } from "../data/content";
     border-radius: 16px;
     border: 1px solid var(--border-subtle);
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-    padding: 16px 16px 14px;
+    padding: 12px;
     font-size: 14px;
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
 
+  .project-content { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 5px 6px 8px; min-width: 0; }
+  .project-card.featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); padding: 16px; gap: 20px; border-color: color-mix(in srgb, var(--accent) 35%, var(--border-subtle)); background: var(--bg-soft); }
+  .featured .project-header h2 { font-size: clamp(23px, 3.7vw, 29px); line-height: 1.35; }
+  .feature-label { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .07em; color: var(--accent); }
+  .featured :global(.cover) { min-height: 260px; padding: 20px; }
+  .featured :global(.flow) { gap: 9px; }
+  .featured :global(.node) { padding: 13px 6px; font-size: clamp(9px, 1vw, 12px); }
+  .featured .project-links a:first-child { background: var(--accent); color: var(--bg); }
   .project-header h2 {
     margin: 2px 0 2px;
     font-size: 17px;
@@ -148,6 +161,8 @@ import { projects } from "../data/content";
   }
 
   @media (max-width: 900px) {
+    .project-card.featured { grid-template-columns: 1fr; }
+    .featured :global(.cover) { min-height: 165px; }
     .projects-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
