@@ -14,6 +14,24 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: "jinsang-gyumyeong",
+    name: "진상규명 — AI 음성 대화 분석 및 대응 지원",
+    role: "팀 프로젝트 · 인증, 기록 관리와 비동기 요청 처리",
+    period: "2026.12",
+    summary: "음성 대화의 전사와 AI 판단을 연결하는 서비스에서 요청 접수·실행을 분리하고 DB 작업 상태, 중복 방지, 원본 데이터 접근 제어, 실패 복구를 구현·검증했습니다.",
+    stack: ["Java", "Spring Boot", "MySQL", "MyBatis", "Vue", "Flyway", "Docker"],
+    highlights: [
+      "전사·분석 요청을 DB에 기록하고 HTTP 202와 접수 ID를 반환하는 비동기 흐름을 구성했습니다.",
+      "동일 요청 재사용과 조건부 작업 선점, 저장된 결과를 통한 재시작 후 상태 복구를 적용했습니다.",
+      "이메일·소셜 인증, 본인 기록 접근 제어와 원본 저장·삭제 재처리에 기여했습니다.",
+      "동기·비동기 요청의 단일 서버 실행 한도를 공유하고 격리 DB 및 모의 브라우저 환경에서 회귀 조건을 검증했습니다.",
+      "팀의 외부 STT·AI 판정 구현과 연동했으며 실제 운영 환경 및 외부 모델 실측과 격리 테스트를 구분합니다."
+    ],
+    repoUrl: "https://github.com/Silbet/Jinsang-gyumyeong",
+    postUrl: "/posts/jinsang-job-recovery/",
+    demo: { url: "https://github.com/hyebin-dev/hyebin-dev/blob/main/docs/jinsang-portfolio.md", label: "개인 기여 증빙 ↗" }
+  },
+  {
     id: "build-my-home",
     name: "Build My Home — 실시간 멀티플레이 보드게임",
     role: "4인 팀 · 낚시 미니게임과 서버 판정",
