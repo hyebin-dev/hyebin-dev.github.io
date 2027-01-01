@@ -1,0 +1,47 @@
+---
+interface Props { id: string; }
+const { id } = Astro.props;
+const covers: Record<string, { label: string; nodes: string[]; caption: string; tone: string }> = {
+  "jinsang-gyumyeong": { label: "ASYNCHRONOUS WORKFLOW", nodes: ["REQUEST", "QUEUE", "WORKER"], caption: "202 · Job ID · Recovery", tone: "blue" },
+  "build-my-home": { label: "REAL-TIME GAME", nodes: ["CLIENT", "SERVER", "RESULT"], caption: "WebSocket · Server authority", tone: "violet" },
+  "naebang-real-estate": { label: "PUBLIC DATA", nodes: ["DATA", "FILTER", "MAP"], caption: "Normalize · Search", tone: "teal" },
+  "taprun": { label: "JAVA CONSOLE", nodes: ["INPUT", "TIMER", "RANK"], caption: "OOP · File I/O", tone: "amber" },
+  "java-practice": { label: "ALGORITHM LAB", nodes: ["INPUT", "LOGIC", "OUTPUT"], caption: "Java · Problem solving", tone: "blue" },
+};
+const cover = covers[id] ?? covers["java-practice"];
+---
+<div class:list={["cover", cover.tone]} aria-hidden="true">
+  <div class="cover-grid"></div>
+  <span class="cover-label">{cover.label}</span>
+  <div class="flow">
+    {cover.nodes.map((node,i) => <><span class:list={["node", { middle: i === 1 }]}>{node}</span>{i < cover.nodes.length-1 && <span class="connector">›</span>}</>)}
+  </div>
+  <span class="cover-caption">{cover.caption}</span>
+</div>
+<style>
+  .cover {
+    --cover-glow: #5da5f4;
+    position: relative; isolation: isolate; overflow: hidden;
+    min-width: 0; min-height: 138px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    padding: 16px; color: #f4f7fc; background: #111c2e;
+    border-radius: 10px; border: 1px solid #354258;
+  }
+  .violet { --cover-glow: #bdabff; background: #211a35; }
+  .teal { --cover-glow: #7de4ce; background: #102e2f; }
+  .amber { --cover-glow: #fed28a; background: #34281c; }
+  .cover-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(ellipse at 75% 20%, color-mix(in srgb, var(--cover-glow) 22%, transparent), transparent 65%),
+      linear-gradient(90deg, #ffffff0a 1px, transparent 1px), linear-gradient(#ffffff0a 1px, transparent 1px);
+    background-size: auto, 25px 25px, 25px 25px; }
+  .cover-label { color: var(--cover-glow); font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+  .flow { display: flex; align-items: center; justify-content: center; gap: clamp(2px, .9vw, 8px); }
+  .node { display: grid; place-items: center; padding: 9px 5px; border: 1px solid #ffffff40;
+    background: #0b1224a6; border-radius: 6px; min-width: 0; flex: 1; white-space: nowrap; font-size: clamp(8px, 1vw, 11px);
+    font-weight: 750; letter-spacing: .03em; transition: border-color 180ms ease, background-color 180ms ease; }
+  .middle { border-color: var(--cover-glow); color: var(--cover-glow); }
+  .connector { color: var(--cover-glow); flex: 0 0 auto; font-size: 18px; line-height: 1; }
+  .cover-caption { color: #d3d9e4; font-size: 11px; line-height: 1.4; }
+  @media (hover: hover) and (pointer: fine) { .cover:hover .node { border-color: var(--cover-glow); } .cover:hover .middle { background: color-mix(in srgb, var(--cover-glow) 15%, #10182c); } }
+  @media (prefers-reduced-motion: reduce) { .node { transition: none; } }
+</style>
